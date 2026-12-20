@@ -171,6 +171,24 @@ export async function saveTrackingSettings(settings) {
 }
 
 
+
+export async function uploadStoreProductImage(file) {
+  if (!file || !file.type?.startsWith("image/")) throw new Error("একটি ছবি নির্বাচন করুন।");
+  if (file.size > 5 * 1024 * 1024) throw new Error("ছবির সাইজ ৫ MB-এর মধ্যে হতে হবে।");
+  if (!isStoreOwner() && !isStoreStaff()) throw new Error("শুধু Owner বা অনুমোদিত Staff ছবি আপলোড করতে পারবেন।");
+  const token = await getAccessToken();
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/store-product-images/${path}`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": file.type, "x-upsert": "false" },
+    body: file,
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.message || result.error || "ছবি আপলোড করা যায়নি।");
+  return `${SUPABASE_URL}/storage/v1/object/public/store-product-images/${path}`;
+}
+
 export async function createStoreProduct(product) {
   if (await queueChange("product_create", product)) return { pending: true };
   await api("store_products", {
