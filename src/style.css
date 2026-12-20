@@ -53,3 +53,8 @@ main{max-width:1240px;margin:auto;padding:30px 34px 70px}.hero{min-height:440px;
 .pixel-settings label{display:flex;flex-direction:column;gap:5px;color:#c9b98e;font-size:11px}
 .pixel-settings input{width:100%;background:#0b1019;border:1px solid #ffffff25;color:#f5f1e8;padding:11px;font:12px 'Hind Siliguri',sans-serif}
 .pixel-settings button{background:#c4a15d;border:0;color:#17140e;padding:11px;font:700 12px 'Hind Siliguri',sans-serif}
+
+
+.courier-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.courier-fields input{min-width:0;background:#0b1019;border:1px solid #ffffff25;color:#f5f1e8;padding:9px;font:11px 'Hind Siliguri',sans-serif}
+@media(max-width:520px){.courier-fields{grid-template-columns:1fr}}
