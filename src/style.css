@@ -41,3 +41,9 @@ main{max-width:1240px;margin:auto;padding:30px 34px 70px}.hero{min-height:440px;
 .checkout-form h3{font-size:14px;color:#e8d8b5;margin:0 0 3px}
 .checkout-form input,.checkout-form textarea{width:100%;background:#0b1019;border:1px solid #ffffff25;color:#f5f1e8;padding:11px;font:12px 'Hind Siliguri',sans-serif;resize:vertical}
 .checkout-form button:disabled{opacity:.6;cursor:wait}
+
+
+.admin-status-select{width:100%;margin-top:8px;background:#0b1019;border:1px solid #c4a15d66;color:#e8d8b5;padding:9px;font:12px 'Hind Siliguri',sans-serif}
+.admin-reply-row{display:flex;gap:8px;margin-top:8px}
+.admin-reply-row input{flex:1;min-width:0;background:#0b1019;border:1px solid #ffffff25;color:#f5f1e8;padding:9px;font:11px 'Hind Siliguri',sans-serif}
+.admin-reply-row button{background:#c4a15d;border:0;color:#17140e;padding:8px 12px;font:600 11px 'Hind Siliguri',sans-serif}
