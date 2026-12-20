@@ -180,3 +180,7 @@ export async function createLandingPage({ title, slug, content, is_published }) 
 
 export async function getPublishedLandingPages() { return api("store_landing_pages?select=title,slug,content&is_published=eq.true&order=created_at.desc"); }
 export async function getPublishedLandingPage(slug) { const rows = await api("store_landing_pages?select=title,slug,content&slug=eq." + encodeURIComponent(slug) + "&is_published=eq.true&limit=1"); return rows?.[0] || null; }
+
+export async function updateCourierDetails(orderId, details) {
+  await api("store_orders?id=eq." + encodeURIComponent(orderId), { method: "PATCH", body: details, prefer: "return=minimal" });
+}
