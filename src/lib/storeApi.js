@@ -127,12 +127,14 @@ export async function getAdminDashboard() {
     api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,created_at&order=created_at.desc"),
     api("store_products?select=id,name,price,stock_quantity,is_active,store_categories(name)&order=created_at.desc"),
     api("store_landing_pages?select=id,title,slug,is_published,created_at&order=created_at.desc"),
+    isStoreOwner() ? api("store_change_requests?select=id,action_type,payload,requested_by,requested_email,status,created_at&status=eq.pending&order=created_at.asc") : Promise.resolve([]),
   ]);
-  return { orders, messages, products, landingPages };
+  return { orders, messages, products, landingPages, requests };
 }
 
 
 export async function updateOrderStatus(orderId, status) {
+  if (await queueChange("order_status", { orderId, status })) return { pending: true };
   await api(`store_orders?id=eq.${encodeURIComponent(orderId)}`, {
     method: "PATCH",
     body: { status },
@@ -141,6 +143,7 @@ export async function updateOrderStatus(orderId, status) {
 }
 
 export async function replyToSupportMessage(messageId, reply) {
+  if (await queueChange("support_reply", { messageId, reply: reply.trim() })) return { pending: true };
   await api(`support_messages?id=eq.${encodeURIComponent(messageId)}`, {
     method: "PATCH",
     body: { admin_reply: reply.trim(), status: "উত্তর দেওয়া হয়েছে", replied_at: new Date().toISOString() },
@@ -155,6 +158,7 @@ export async function getTrackingSettings() {
 }
 
 export async function saveTrackingSettings(settings) {
+  if (await queueChange("tracking_settings", settings)) return { pending: true };
   await api("store_tracking_settings?on_conflict=id", {
     method: "POST",
     body: [{ id: 1, google_tag_id: settings.google_tag_id || null, meta_pixel_id: settings.meta_pixel_id || null, tiktok_pixel_id: settings.tiktok_pixel_id || null }],
@@ -164,6 +168,7 @@ export async function saveTrackingSettings(settings) {
 
 
 export async function createStoreProduct(product) {
+  if (await queueChange("product_create", product)) return { pending: true };
   await api("store_products", {
     method: "POST",
     body: [{
@@ -180,6 +185,7 @@ export async function createStoreProduct(product) {
 }
 
 export async function createLandingPage({ title, slug, content, is_published }) {
+  if (await queueChange("landing_page_create", { title, slug, content, is_published })) return { pending: true };
   await api("store_landing_pages", {
     method: "POST",
     body: [{ title: title.trim(), slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"), content: { description: content.trim() }, is_published: Boolean(is_published) }],
@@ -191,12 +197,14 @@ export async function getPublishedLandingPages() { return api("store_landing_pag
 export async function getPublishedLandingPage(slug) { const rows = await api("store_landing_pages?select=title,slug,content&slug=eq." + encodeURIComponent(slug) + "&is_published=eq.true&limit=1"); return rows?.[0] || null; }
 
 export async function updateCourierDetails(orderId, details) {
+  if (await queueChange("courier_details", { orderId, details })) return { pending: true };
   await api("store_orders?id=eq." + encodeURIComponent(orderId), { method: "PATCH", body: details, prefer: "return=minimal" });
 }
 
 
 export async function bookSteadfastOrder(orderId) {
   if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
+  if (await queueChange("steadfast_booking", { orderId })) return { pending: true };
   const token = await getAccessToken();
   const response = await fetch(`${SUPABASE_URL}/functions/v1/steadfast-booking`, {
     method: "POST",
