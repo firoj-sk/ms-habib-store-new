@@ -1,6 +1,15 @@
 const SUPABASE_URL = "https://dioylmjixpphitiskuob.supabase.co";
 const SUPABASE_KEY = "sb_publishable_6rHOh7KuWdc383kC44jtCA_wqDA5LfD";
 const SESSION_KEY = "mshabib_admin_session";
+const STORE_OWNER_ID = "6dcd255d-7e51-426f-ac54-337ff27d5aa5";
+const isStoreOwner = () => currentAdmin()?.id === STORE_OWNER_ID;
+async function queueChange(action_type, payload) {
+  if (isStoreOwner()) return false;
+  const user = currentAdmin();
+  if (!user) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
+  await api("store_change_requests", { method: "POST", body: [{ action_type, payload, requested_by: user.id, requested_email: user.email, status: "pending" }], prefer: "return=minimal" });
+  return true;
+}
 
 const readSession = () => {
   try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
@@ -113,7 +122,7 @@ export async function createCustomerOrder({ name, phone, address, cart }) {
 
 export async function getAdminDashboard() {
   if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
-  const [orders, messages, products, landingPages] = await Promise.all([
+  const [orders, messages, products, landingPages, requests] = await Promise.all([
     api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,notes,created_at,courier_name,tracking_number,steadfast_consignment_id,steadfast_tracking_code,steadfast_status&order=created_at.desc"),
     api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,created_at&order=created_at.desc"),
     api("store_products?select=id,name,price,stock_quantity,is_active,store_categories(name)&order=created_at.desc"),
@@ -201,4 +210,29 @@ export async function bookSteadfastOrder(orderId) {
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "Steadfast বুকিং করা যায়নি।");
   return result;
+}
+
+
+export async function reviewStoreChangeRequest(requestId, decision) {
+  if (!isStoreOwner()) throw new Error("শুধু Owner অনুমোদন দিতে পারবেন।");
+  const rows = await api("store_change_requests?id=eq." + encodeURIComponent(requestId) + "&select=id,action_type,payload,status&limit=1");
+  const request = rows?.[0];
+  if (!request || request.status !== "pending") throw new Error("অনুরোধটি পাওয়া যায়নি বা আগেই পর্যালোচনা হয়েছে।");
+  if (decision === "reject") {
+    await api("store_change_requests?id=eq." + encodeURIComponent(requestId), { method: "PATCH", body: { status: "rejected", reviewed_by: currentAdmin().id, reviewed_at: new Date().toISOString() }, prefer: "return=minimal" });
+    return { rejected: true };
+  }
+  const p = request.payload || {};
+  switch (request.action_type) {
+    case "order_status": await updateOrderStatus(p.orderId, p.status); break;
+    case "support_reply": await replyToSupportMessage(p.messageId, p.reply); break;
+    case "tracking_settings": await saveTrackingSettings(p); break;
+    case "product_create": await createStoreProduct(p); break;
+    case "landing_page_create": await createLandingPage(p); break;
+    case "courier_details": await updateCourierDetails(p.orderId, p.details); break;
+    case "steadfast_booking": await bookSteadfastOrder(p.orderId); break;
+    default: throw new Error("এই ধরনের অনুরোধ অনুমোদন করা যাচ্ছে না।");
+  }
+  await api("store_change_requests?id=eq." + encodeURIComponent(requestId), { method: "PATCH", body: { status: "completed", reviewed_by: currentAdmin().id, reviewed_at: new Date().toISOString() }, prefer: "return=minimal" });
+  return { approved: true };
 }
