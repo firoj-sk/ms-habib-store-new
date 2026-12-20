@@ -5,7 +5,7 @@ const T = {
   categories: '\u0995\u09cd\u09af\u09be\u099f\u09be\u0997\u09b0\u09bf',
   products: '\u0986\u09ae\u09be\u09a6\u09c7\u09b0 \u09aa\u09a3\u09cd\u09af',
   about: '\u0986\u09ae\u09be\u09a6\u09c7\u09b0 \u09b8\u09ae\u09cd\u09aa\u09b0\u09cd\u0995\u09c7',
-  bag: '\u09ac\u09cd\u09af\u09be\u0997',
+  bag: 'Cart',
   welcome: '\u09b8\u09cd\u09ac\u09be\u0997\u09a4\u09ae MS HABIB STORE-\u098f',
   title1: '\u09aa\u099b\u09a8\u09cd\u09a6\u09c7\u09b0 \u09b8\u09ac\u0995\u09bf\u099b\u09c1,',
   title2: '\u098f\u0995 \u09a0\u09bf\u0995\u09be\u09a8\u09be\u09af\u09bc\u0964',
@@ -34,7 +34,7 @@ const T = {
   closing3: 'MS HABIB STORE \u2014 \u0986\u09aa\u09a8\u09be\u09b0 \u09aa\u09cd\u09b0\u09a4\u09bf\u09a6\u09bf\u09a8\u09c7\u09b0 \u09aa\u099b\u09a8\u09cd\u09a6\u09c7\u09b0 \u09b8\u0999\u09cd\u0997\u09c0\u0964',
   footer: '\u0986\u09aa\u09a8\u09be\u09b0 \u09aa\u099b\u09a8\u09cd\u09a6, \u0986\u09ae\u09be\u09a6\u09c7\u09b0 \u0985\u0999\u09cd\u0997\u09c0\u0995\u09be\u09b0\u0964',
   rights: '\u00a9 2026 MS HABIB STORE. \u09b8\u09b0\u09cd\u09ac\u09b8\u09cd\u09ac\u09a4\u09cd\u09ac \u09b8\u0982\u09b0\u0995\u09cd\u09b7\u09bf\u09a4\u0964',
-  drawer: '\u0986\u09aa\u09a8\u09be\u09b0 \u09b6\u09aa\u09bf\u0982 \u09ac\u09cd\u09af\u09be\u0997',
+  drawer: 'Your Cart',
   total: '\u09ae\u09cb\u099f',
   checkout: '\u0985\u09b0\u09cd\u09a1\u09be\u09b0 \u09b8\u09ae\u09cd\u09aa\u09a8\u09cd\u09a8 \u0995\u09b0\u09be\u09b0 \u09b8\u09c1\u09ac\u09bf\u09a7\u09be \u09b6\u09bf\u0997\u0997\u09bf\u09b0\u0987 \u09af\u09c1\u0995\u09cd\u09a4 \u09b9\u09ac\u09c7\u0964',
   empty: '\u0986\u09aa\u09a8\u09be\u09b0 \u09ac\u09cd\u09af\u09be\u0997 \u098f\u0996\u09a8\u09cb \u0996\u09be\u09b2\u09bf\u0964',
@@ -90,7 +90,7 @@ export default function App() {
     <header className="site-header">
       <a className="brand" href="#home"><span className="brand-mark">MS<span>*</span></span><span className="brand-copy"><b>MS HABIB STORE</b><small>{T.title2}</small></span></a>
       <nav className="desktop-nav"><a href="#home">{T.home}</a><a href="#categories">{T.categories}</a><a href="#products">{T.products}</a><a href="#about">{T.about}</a></nav>
-      <button className="cart-button" onClick={() => setCartOpen(true)}>{T.bag} <span>{cart.length}</span></button>
+      <button className="cart-button" onClick={() => setCartOpen(true)}>{T.bag} {String.fromCodePoint(0x1F6D2)} <span>{cart.length}</span></button>
     </header>
     <main>
       <section className="hero" id="home">
