@@ -116,8 +116,9 @@ export async function getAdminDashboard() {
   const [orders, messages] = await Promise.all([
     api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,notes,created_at,courier_name,tracking_number&order=created_at.desc"),
     api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,created_at&order=created_at.desc"),
+    api("store_products?select=id,name,price,stock_quantity,is_active,store_categories(name)&order=created_at.desc"),
   ]);
-  return { orders, messages };
+  return { orders, messages, products };
 }
 
 
@@ -148,5 +149,22 @@ export async function saveTrackingSettings(settings) {
     method: "POST",
     body: [{ id: 1, google_tag_id: settings.google_tag_id || null, meta_pixel_id: settings.meta_pixel_id || null, tiktok_pixel_id: settings.tiktok_pixel_id || null }],
     prefer: "resolution=merge-duplicates,return=minimal",
+  });
+}
+
+
+export async function createStoreProduct(product) {
+  await api("store_products", {
+    method: "POST",
+    body: [{
+      name: product.name.trim(),
+      description: (product.description || "").trim(),
+      category_id: product.category_id,
+      price: Number(product.price),
+      stock_quantity: Number(product.stock_quantity || 0),
+      image_url: product.image_url.trim() || null,
+      is_active: true,
+    }],
+    prefer: "return=minimal",
   });
 }
