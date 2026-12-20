@@ -80,52 +80,39 @@ export default function App() {
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [panel, setPanel] = useState("");
+  const [message, setMessage] = useState("");
+  const [messages, setMessages] = useState([]);
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
   const visibleProducts = useMemo(() => products.filter((p) =>
     (active === "all" || p.category === active) && p.name.toLowerCase().includes(search.toLowerCase())
   ), [active, search]);
   const cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
+  const openPanel = (name) => { setPanel(name); setMenuOpen(false); window.scrollTo({top:0,behavior:"smooth"}); };
+  const sendMessage = (e) => { e.preventDefault(); if (!message.trim()) return; setMessages(items => [...items,{from:"customer",text:message.trim()}]); setMessage(""); };
 
   return <div className="store-shell">
-    <div className="top-strip">MS HABIB STORE <span>{"\\u2022"}</span> {T.tagline}</div>
+    <div className="top-strip">MS HABIB STORE <span>•</span> {T.tagline}</div>
     <header className="site-header">
-      <a className="brand" href="#home"><span className="brand-mark">MS<span>*</span></span><span className="brand-copy"><b>MS HABIB STORE</b><small>{T.title2}</small></span></a>
-      <nav className="desktop-nav"><a href="#home">{T.home}</a><a href="#categories">{T.categories}</a><a href="#products">{T.products}</a><a href="#about">{T.about}</a></nav>
-      <button className="cart-button" onClick={() => setCartOpen(true)}>{T.bag} {String.fromCodePoint(0x1F6D2)} <span>{cart.length}</span></button>
+      <a className="brand" href="#home" onClick={() => setPanel("")}><span className="brand-mark">MS<span>*</span></span><span className="brand-copy"><b>MS HABIB STORE</b><small>{T.title2}</small></span></a>
+      <nav className="desktop-nav"><a href="#home" onClick={() => setPanel("")}>{T.home}</a><a href="#categories" onClick={() => setPanel("")}>{T.categories}</a><a href="#products" onClick={() => setPanel("")}>{T.products}</a><a href="#about" onClick={() => setPanel("")}>{T.about}</a></nav>
+      <div className="header-actions"><button className="cart-button" onClick={() => setCartOpen(true)}>Cart 🛒 <span>{cart.length}</span></button><button className="menu-button" aria-label="Open menu" onClick={() => setMenuOpen(true)}>⋮</button></div>
     </header>
+    {panel === "support" ? <main className="subpage"><button className="back-link" onClick={() => setPanel("")}>← দোকানে ফিরে যান</button><div className="section-kicker">CUSTOMER SUPPORT</div><h1>কাস্টমার সাপোর্ট</h1><p>আপনার প্রশ্ন বা সমস্যা লিখে পাঠান। এই ডেমোতে বার্তাটি শুধু এই ব্রাউজারেই দেখা যাবে; অ্যাডমিনের কাছে পাঠাতে সার্ভার সংযোগ যুক্ত করতে হবে।</p><div className="support-box"><div className="support-head">MS HABIB STORE সহায়তা</div><div className="support-messages"><div className="support-reply">আসসালামু আলাইকুম! কীভাবে সাহায্য করতে পারি?</div>{messages.map((m,i)=><div className="support-sent" key={i}>{m.text}</div>)}</div><form className="support-form" onSubmit={sendMessage}><input value={message} onChange={e=>setMessage(e.target.value)} placeholder="আপনার মেসেজ লিখুন..." /><button type="submit">পাঠান</button></form></div></main> : panel === "admin" ? <main className="subpage"><button className="back-link" onClick={() => setPanel("")}>← দোকানে ফিরে যান</button><div className="section-kicker">PRIVATE ADMIN AREA</div><h1>অ্যাডমিন প্যানেল</h1><p>এটি আপাতত শুধু ডিজাইন প্রিভিউ। নিরাপদ লগইন, অর্ডার ডেটা ও অ্যাডমিনের ব্যক্তিগত প্রবেশাধিকার সার্ভার-সাইড অথেনটিকেশন যুক্ত না হওয়া পর্যন্ত চালু নয়।</p><div className="admin-preview"><h2>Admin sign in</h2><label>ইমেইল<input value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="Admin email" /></label><label>পাসওয়ার্ড<input type="password" value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} placeholder="Password" /></label><button type="button" onClick={()=>alert("নিরাপদ অ্যাডমিন লগইন এখনো সংযুক্ত করা হয়নি।")}>লগইন</button><small>এখানে দেওয়া তথ্য সংরক্ষণ বা যাচাই করা হচ্ছে না।</small></div></main> : panel === "landing" ? <main className="subpage"><button className="back-link" onClick={() => setPanel("")}>← দোকানে ফিরে যান</button><div className="section-kicker">CAMPAIGN PAGES</div><h1>লাইভ ল্যান্ডিং পেজ</h1><p>প্রচারাভিযান ও বিশেষ অফারের জন্য আলাদা ল্যান্ডিং পেজ তৈরি করার জায়গা। পেজ তৈরি, প্রকাশ ও পিক্সেল ট্র্যাকিং পরের ধাপে অ্যাডমিন সিস্টেমের সঙ্গে যুক্ত হবে।</p><div className="landing-preview-grid"><div><b>নতুন পণ্যের প্রচার</b><span>Landing page preview</span></div><div><b>বিশেষ অফার</b><span>Landing page preview</span></div></div></main> : <>
     <main>
-      <section className="hero" id="home">
-        <div className="hero-copy">
-          <div className="eyebrow"><span></span> {T.welcome}</div>
-          <h1>{T.title1}<br/><em>{T.title2}</em></h1>
-          <p>{T.intro}</p>
-          <div className="hero-actions"><a className="gold-button" href="#products">{T.shop} <span>{String.fromCodePoint(0x2197)}</span></a><a className="text-link" href="#categories">{T.viewCats}</a></div>
-          <div className="hero-trust"><span>{"\\u2713"}</span> {T.trust1} <i></i> {T.trust2} <i></i> {T.trust3}</div>
-        </div>
-        <div className="hero-art"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="hero-glow"></div>
-          <div className="hero-card"><div className="hero-card-top">DISCOVER MORE <span>*</span></div><div className="shopping-art">{String.fromCodePoint(0x1F6D2)}</div><strong>{T.title1}<br/>{T.title2}</strong><small>MS HABIB STORE</small></div>
-          <div className="float-label label-left">? &nbsp; Gadgets</div><div className="float-label label-right">{String.fromCodePoint(0x2302)} &nbsp; Home &amp; Living</div><div className="hero-spark">*</div>
-        </div><div className="hero-count">01 <span>/ 04</span></div>
+      <section className="hero" id="home"><div className="hero-copy"><div className="eyebrow"><span></span> {T.welcome}</div><h1>{T.title1}<br/><em>{T.title2}</em></h1><p>{T.intro}</p><div className="hero-actions"><a className="gold-button" href="#products">{T.shop} <span>↗</span></a><a className="text-link" href="#categories">{T.viewCats}</a></div><div className="hero-trust"><span>✓</span> {T.trust1} <i></i> {T.trust2} <i></i> {T.trust3}</div></div>
+        <div className="hero-art"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="hero-glow"></div><div className="hero-card"><div className="hero-card-top">DISCOVER MORE <span>*</span></div><div className="shopping-art">🛒</div><strong>{T.title1}<br/>{T.title2}</strong><small>MS HABIB STORE</small></div><div className="float-label label-left">⌘ &nbsp; Gadgets</div><div className="float-label label-right">⌂ &nbsp; Home &amp; Living</div><div className="hero-spark">*</div></div><div className="hero-count">01 <span>/ 04</span></div>
       </section>
-      <section className="benefits">
-        <div><span className="benefit-icon">{String.fromCodePoint(0x1F69A)}</span><p><b>{T.benefit1}</b><small>{T.benefit1s}</small></p></div>
-        <div><span className="benefit-icon">{String.fromCodePoint(0x2661)}</span><p><b>{T.benefit2}</b><small>{T.benefit2s}</small></p></div>
-        <div><span className="benefit-icon">{String.fromCodePoint(0x2315)}</span><p><b>{T.benefit3}</b><small>{T.benefit3s}</small></p></div>
-      </section>
-      <section className="catalog" id="categories">
-        <div className="section-kicker">EXPLORE OUR STORE</div>
-        <div className="section-heading"><div><h2>{T.explore} <em>{T.allCats}</em></h2><p>{T.choose}</p></div><div className="category-count"><b>{String.fromCodePoint(0x09E6,0x09EC)}</b><small>{T.count}</small></div></div>
+      <section className="benefits"><div><span className="benefit-icon">🚚</span><p><b>{T.benefit1}</b><small>{T.benefit1s}</small></p></div><div><span className="benefit-icon">♡</span><p><b>{T.benefit2}</b><small>{T.benefit2s}</small></p></div><div><span className="benefit-icon">⌕</span><p><b>{T.benefit3}</b><small>{T.benefit3s}</small></p></div></section>
+      <section className="catalog" id="categories"><div className="section-kicker">EXPLORE OUR STORE</div><div className="section-heading"><div><h2>{T.explore} <em>{T.allCats}</em></h2><p>{T.choose}</p></div><div className="category-count"><b>০৬</b><small>{T.count}</small></div></div>
         <div className="category-pills">{categories.map(cat => <button key={cat.id} className={active === cat.id ? "category-pill active" : "category-pill"} onClick={() => setActive(cat.id)}><span>{cat.icon}</span>{cat.name}</button>)}</div>
-        <div className="product-toolbar" id="products"><label className="search-box"><span>{String.fromCodePoint(0x2315)}</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder={T.search}/></label><span className="results-note">{visibleProducts.length}{T.showing}</span></div>
-        <div className="product-grid">{visibleProducts.map((p,i) => <article className="product-card" key={p.id}>
-          <div className={`product-visual ${p.tone}`}><span className="product-number">{String(i+1).padStart(2,"0")}</span><span className="product-tag">{p.tag}</span><span className="product-art">{p.art}</span></div>
-          <div className="product-info"><h3>{p.name}</h3><div className="price-row"><b>{money(p.price)}</b>{p.old>0 && <del>{money(p.old)}</del>}</div><button className="add-button" onClick={() => setCart(items => [...items,p])}>{T.add}<span>{String.fromCodePoint(0xFF0B)}</span></button></div>
-        </article>)}{visibleProducts.length===0 && <div className="empty-state">{T.none}</div>}</div>
-      </section>
-      <section className="closing-banner" id="about"><div><span className="section-kicker">SHOP WITH CONFIDENCE</span><h2>{T.closing1}<br/><em>{T.closing2}</em></h2><p>{T.closing3}</p></div><a className="gold-button" href="#products">{T.products} -></a></section>
-    </main>
-    <footer><div className="footer-brand">MS HABIB STORE</div><p>{T.footer}</p><small>{T.rights}</small></footer>
-    {cartOpen && <div className="drawer-backdrop" onClick={() => setCartOpen(false)}><aside className="cart-drawer" onClick={e => e.stopPropagation()}><div className="drawer-head"><h2>{T.drawer}</h2><button onClick={() => setCartOpen(false)}>{String.fromCodePoint(0x2715)}</button></div>
-      {cart.length ? <><div className="cart-items">{cart.map((item,i)=><div className="cart-item" key={`${item.id}-${i}`}><span>{item.art}</span><div><b>{item.name}</b><small>{money(item.price)}</small></div></div>)}</div><div className="cart-total"><b>{T.total}</b><strong>{money(cartTotal)}</strong></div><p className="cart-note">{T.checkout}</p></> : <div className="empty-cart">{T.empty}</div>}
-    </aside></div>}
+        <div className="product-toolbar" id="products"><label className="search-box"><span>⌕</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder={T.search}/></label><span className="results-note">{visibleProducts.length}{T.showing}</span></div>
+        <div className="product-grid">{visibleProducts.map((p,i) => <article className="product-card" key={p.id}><div className={`product-visual ${p.tone}`}><span className="product-number">{String(i+1).padStart(2,"0")}</span><span className="product-tag">{p.tag}</span><span className="product-art">{p.art}</span></div><div className="product-info"><h3>{p.name}</h3><div className="price-row"><b>{money(p.price)}</b>{p.old>0 && <del>{money(p.old)}</del>}</div><button className="add-button" onClick={() => setCart(items => [...items,p])}>{T.add}<span>＋</span></button></div></article>)}{visibleProducts.length===0 && <div className="empty-state">{T.none}</div>}</div>
+      </section><section className="closing-banner" id="about"><div><span className="section-kicker">SHOP WITH CONFIDENCE</span><h2>{T.closing1}<br/><em>{T.closing2}</em></h2><p>{T.closing3}</p></div><a className="gold-button" href="#products">{T.products} →</a></section>
+    </main><footer><div className="footer-brand">MS HABIB STORE</div><p>{T.footer}</p><small>{T.rights}</small></footer></>}
+    {menuOpen && <div className="drawer-backdrop menu-backdrop" onClick={() => setMenuOpen(false)}><aside className="side-menu" onClick={e=>e.stopPropagation()}><div className="drawer-head"><h2>সব মেনু</h2><button onClick={()=>setMenuOpen(false)}>×</button></div><button onClick={()=>{setPanel("");setMenuOpen(false)}}>⌂ &nbsp; হোম</button><div className="menu-label">ক্যাটাগরি</div>{categories.slice(1).map(cat=><button key={cat.id} onClick={()=>{setActive(cat.id);setPanel("");setMenuOpen(false);setTimeout(()=>document.getElementById("categories")?.scrollIntoView({behavior:"smooth"}),50)}}>{cat.icon} &nbsp; {cat.name}</button>)}<div className="menu-label">ব্যবস্থাপনা ও সহায়তা</div><button onClick={()=>openPanel("landing")}>▣ &nbsp; লাইভ ল্যান্ডিং পেজ</button><button onClick={()=>openPanel("support")}>✉ &nbsp; কাস্টমার সাপোর্ট</button><button onClick={()=>openPanel("admin")}>⚙ &nbsp; অ্যাডমিন প্যানেল</button></aside></div>}
+    {cartOpen && <div className="drawer-backdrop" onClick={() => setCartOpen(false)}><aside className="cart-drawer" onClick={e => e.stopPropagation()}><div className="drawer-head"><h2>{T.drawer}</h2><button onClick={() => setCartOpen(false)}>×</button></div>{cart.length ? <><div className="cart-items">{cart.map((item,i)=><div className="cart-item" key={`${item.id}-${i}`}><span>{item.art}</span><div><b>{item.name}</b><small>{money(item.price)}</small></div></div>)}</div><div className="cart-total"><b>{T.total}</b><strong>{money(cartTotal)}</strong></div><p className="cart-note">{T.checkout}</p></> : <div className="empty-cart">{T.empty}</div>}</aside></div>}
   </div>;
 }
