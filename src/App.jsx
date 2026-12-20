@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { currentAdmin, signInAdmin, signOutAdmin, getAdminDashboard, sendCustomerMessage, getStoreCatalog } from "./lib/storeApi.js";
+import { currentAdmin, signInAdmin, signOutAdmin, getAdminDashboard, sendCustomerMessage, getStoreCatalog, createCustomerOrder } from "./lib/storeApi.js";
 const T = {
   tagline: '\u0986\u09aa\u09a8\u09be\u09b0 \u09ac\u09bf\u09b6\u09cd\u09ac\u09b8\u09cd\u09a4 \u0985\u09a8\u09b2\u09be\u0987\u09a8 \u09b6\u09aa\u09bf\u0982 \u0997\u09a8\u09cd\u09a4\u09ac\u09cd\u09af',
   home: '\u09b9\u09cb\u09ae',
@@ -93,6 +93,12 @@ export default function App() {
   const [supportBusy, setSupportBusy] = useState(false);
   const [catalogProducts, setCatalogProducts] = useState(products);
   const [catalogLive, setCatalogLive] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutName, setCheckoutName] = useState("");
+  const [checkoutPhone, setCheckoutPhone] = useState("");
+  const [checkoutAddress, setCheckoutAddress] = useState("");
+  const [orderStatus, setOrderStatus] = useState("");
+  const [orderBusy, setOrderBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState([]);
   const [adminEmail, setAdminEmail] = useState("");
@@ -113,6 +119,7 @@ export default function App() {
   const cartTotal = cart.reduce((sum, item) => sum + item.price, 0);
   const openPanel = (name) => { setPanel(name); setMenuOpen(false); window.scrollTo({top:0,behavior:"smooth"}); };
   const sendMessage = async (e) => { e.preventDefault(); if (!message.trim() || !supportName.trim() || !supportPhone.trim()) { setSupportStatus("নাম, ফোন ও মেসেজ লিখুন।"); return; } setSupportBusy(true); setSupportStatus(""); try { await sendCustomerMessage({ name: supportName, phone: supportPhone, message }); setMessage(""); setSupportStatus("আপনার মেসেজ অ্যাডমিনের কাছে পাঠানো হয়েছে।"); } catch (err) { setSupportStatus(err.message || "মেসেজ পাঠানো যায়নি।"); } finally { setSupportBusy(false); } };
+  const submitOrder = async (e) => { e.preventDefault(); if (!cart.length) return; setOrderBusy(true); setOrderStatus(""); try { const order = await createCustomerOrder({ name: checkoutName, phone: checkoutPhone, address: checkoutAddress, cart }); setOrderStatus(`অর্ডার সফলভাবে গ্রহণ করা হয়েছে। অর্ডার নম্বর: ${order.order_number}`); setCart([]); setCheckoutOpen(false); setCheckoutName(""); setCheckoutPhone(""); setCheckoutAddress(""); } catch (err) { setOrderStatus(err.message || "অর্ডার করা যায়নি।"); } finally { setOrderBusy(false); } };
   const handleAdminLogin = async (e) => { e.preventDefault(); setAdminBusy(true); setAdminError(""); try { const user = await signInAdmin(adminEmail, adminPassword); setAdminUser(user); setAdminPassword(""); setAdminData(await getAdminDashboard()); } catch (err) { setAdminError(err.message || "লগইন ব্যর্থ হয়েছে।"); } finally { setAdminBusy(false); } };
 
   return <div className="store-shell">
@@ -135,6 +142,6 @@ export default function App() {
       </section><section className="closing-banner" id="about"><div><span className="section-kicker">SHOP WITH CONFIDENCE</span><h2>{T.closing1}<br/><em>{T.closing2}</em></h2><p>{T.closing3}</p></div><a className="gold-button" href="#products">{T.products} →</a></section>
     </main><footer><div className="footer-brand">MS HABIB STORE</div><p>{T.footer}</p><small>{T.rights}</small></footer></>}
     {menuOpen && <div className="drawer-backdrop menu-backdrop" onClick={() => setMenuOpen(false)}><aside className="side-menu" onClick={e=>e.stopPropagation()}><div className="drawer-head"><h2>সব মেনু</h2><button onClick={()=>setMenuOpen(false)}>×</button></div><button onClick={()=>{setPanel("");setMenuOpen(false)}}>⌂ &nbsp; হোম</button><div className="menu-label">ক্যাটাগরি</div>{categories.slice(1).map(cat=><button key={cat.id} onClick={()=>{setActive(cat.id);setPanel("");setMenuOpen(false);setTimeout(()=>document.getElementById("categories")?.scrollIntoView({behavior:"smooth"}),50)}}>{cat.icon} &nbsp; {cat.name}</button>)}<div className="menu-label">ব্যবস্থাপনা ও সহায়তা</div><button onClick={()=>openPanel("landing")}>▣ &nbsp; লাইভ ল্যান্ডিং পেজ</button><button onClick={()=>openPanel("support")}>✉ &nbsp; কাস্টমার সাপোর্ট</button>{adminUser && <button onClick={()=>openPanel("admin")}>⚙ &nbsp; অ্যাডমিন প্যানেল</button>}</aside></div>}
-    {cartOpen && <div className="drawer-backdrop" onClick={() => setCartOpen(false)}><aside className="cart-drawer" onClick={e => e.stopPropagation()}><div className="drawer-head"><h2>{T.drawer}</h2><button onClick={() => setCartOpen(false)}>×</button></div>{cart.length ? <><div className="cart-items">{cart.map((item,i)=><div className="cart-item" key={`${item.id}-${i}`}><span>{item.art}</span><div><b>{item.name}</b><small>{money(item.price)}</small></div></div>)}</div><div className="cart-total"><b>{T.total}</b><strong>{money(cartTotal)}</strong></div><p className="cart-note">{T.checkout}</p></> : <div className="empty-cart">{T.empty}</div>}</aside></div>}
+    {cartOpen && <div className="drawer-backdrop" onClick={() => setCartOpen(false)}><aside className="cart-drawer" onClick={e => e.stopPropagation()}><div className="drawer-head"><h2>{T.drawer}</h2><button onClick={() => setCartOpen(false)}>×</button></div>{cart.length ? <><div className="cart-items">{cart.map((item,i)=><div className="cart-item" key={`${item.id}-${i}`}><span>{item.art}</span><div><b>{item.name}</b><small>{money(item.price)}</small></div></div>)}</div><div className="cart-total"><b>{T.total}</b><strong>{money(cartTotal)}</strong></div>{orderStatus && <p className="form-status">{orderStatus}</p>}{!checkoutOpen ? <button className="checkout-button" onClick={()=>setCheckoutOpen(true)}>অর্ডার সম্পন্ন করুন</button> : <form className="checkout-form" onSubmit={submitOrder}><h3>ডেলিভারি তথ্য</h3><input value={checkoutName} onChange={e=>setCheckoutName(e.target.value)} placeholder="আপনার নাম" required minLength="2" /><input value={checkoutPhone} onChange={e=>setCheckoutPhone(e.target.value)} placeholder="মোবাইল নম্বর" required minLength="6" /><textarea value={checkoutAddress} onChange={e=>setCheckoutAddress(e.target.value)} placeholder="সম্পূর্ণ ডেলিভারি ঠিকানা" required rows="3" /><button type="submit" disabled={orderBusy}>{orderBusy ? "অর্ডার হচ্ছে..." : "অর্ডার নিশ্চিত করুন"}</button></form>}</> : <div className="empty-cart">{T.empty}</div>}</aside></div>}
   </div>;
 }
