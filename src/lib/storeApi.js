@@ -119,3 +119,20 @@ export async function getAdminDashboard() {
   ]);
   return { orders, messages };
 }
+
+
+export async function updateOrderStatus(orderId, status) {
+  await api(`store_orders?id=eq.${encodeURIComponent(orderId)}`, {
+    method: "PATCH",
+    body: { status },
+    prefer: "return=minimal",
+  });
+}
+
+export async function replyToSupportMessage(messageId, reply) {
+  await api(`support_messages?id=eq.${encodeURIComponent(messageId)}`, {
+    method: "PATCH",
+    body: { admin_reply: reply.trim(), status: "উত্তর দেওয়া হয়েছে", replied_at: new Date().toISOString() },
+    prefer: "return=minimal",
+  });
+}
