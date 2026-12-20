@@ -20,9 +20,9 @@ jobs:
           ROOT="$(find source -mindepth 1 -maxdepth 1 -type d | head -n 1)"
           cp -R "$ROOT"/. .
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - name: Install dependencies
         run: npm install
       - name: Build Vite app
