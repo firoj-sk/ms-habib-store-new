@@ -72,15 +72,23 @@ export async function sendCustomerMessage({ name, phone, message }) {
 }
 
 export async function createCustomerOrder({ name, phone, address, cart }) {
+  const items = cart.map(item => ({
+    product_id: item.dbId || null,
+    product_name: item.name,
+    quantity: Number(item.quantity || 1),
+    unit_price: Number(item.price),
+  }));
   const [order] = await api("store_orders?select=id,order_number", {
     method: "POST",
-    body: [{ customer_name: name.trim(), customer_phone: phone.trim(), delivery_address: address.trim(), status: "pending", total_amount: cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity || 1), 0) }],
+    body: [{
+      customer_name: name.trim(),
+      customer_phone: phone.trim(),
+      delivery_address: address.trim(),
+      status: "pending",
+      total_amount: items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0),
+      notes: JSON.stringify(items),
+    }],
     prefer: "return=representation",
-  });
-  await api("store_order_items", {
-    method: "POST",
-    body: cart.map(item => ({ order_id: order.id, product_id: item.dbId || null, product_name: item.name, quantity: Number(item.quantity || 1), unit_price: Number(item.price) })),
-    prefer: "return=minimal",
   });
   return order;
 }
