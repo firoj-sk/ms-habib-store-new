@@ -89,7 +89,7 @@ export function signOutAdmin() { saveSession(null); }
 export async function getStoreCatalog() {
   const [categories, products] = await Promise.all([
     api("store_categories?select=id,name,slug,sort_order&is_active=eq.true&order=sort_order.asc"),
-    api("store_products?select=id,name,description,price,compare_at_price,image_url,stock_quantity,category_id,store_categories(name,slug)&is_active=eq.true&order=created_at.desc"),
+    api("store_products?select=id,name,description,price,compare_at_price,image_url,stock_quantity,category_id,product_type,delivery_method,delivery_note,requires_player_id,store_categories(name,slug)&is_active=eq.true&order=created_at.desc"),
   ]);
   return { categories, products };
 }
@@ -113,12 +113,13 @@ export async function getCustomerChatMessages(chat_token, phone) {
   return api("support_messages?select=id,message,customer_image_url,admin_reply,admin_image_url,status,created_at,replied_at&chat_token=eq."+encodeURIComponent(chat_token)+"&customer_phone=eq."+encodeURIComponent(phone.trim())+"&order=created_at.asc", { headers:{"x-chat-token":chat_token} });
 }
 
-export async function createCustomerOrder({ name, phone, address, cart }) {
+export async function createCustomerOrder({ name, phone, address, digital_customer_info, cart }) {
   const items = cart.map(item => ({
     product_id: item.dbId || null,
     product_name: item.name,
     quantity: Number(item.quantity || 1),
     unit_price: Number(item.price),
+    product_type: item.product_type || "physical",
   }));
   await api("store_orders", {
     method: "POST",
@@ -126,6 +127,7 @@ export async function createCustomerOrder({ name, phone, address, cart }) {
       customer_name: name.trim(),
       customer_phone: phone.trim(),
       delivery_address: address.trim(),
+      digital_customer_info: (digital_customer_info || "").trim() || null,
       status: "pending",
       total_amount: items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0),
       notes: JSON.stringify(items),
@@ -141,7 +143,7 @@ export async function getAdminDashboard() {
   const [orders, messages, products, landingPages, requests] = await Promise.all([
     api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,notes,created_at,courier_name,tracking_number,steadfast_consignment_id,steadfast_tracking_code,steadfast_status&order=created_at.desc"),
     api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,customer_image_url,admin_image_url,created_at&order=created_at.desc"),
-    api("store_products?select=id,name,price,stock_quantity,is_active,store_categories(name)&order=created_at.desc"),
+    api("store_products?select=id,name,price,stock_quantity,is_active,product_type,delivery_method,delivery_note,requires_player_id,store_categories(name)&order=created_at.desc"),
     api("store_landing_pages?select=id,title,slug,is_published,created_at&order=created_at.desc"),
     isStoreOwner() ? api("store_change_requests?select=id,action_type,payload,requested_by,requested_email,status,created_at&status=eq.pending&order=created_at.asc") : Promise.resolve([]),
   ]);
@@ -208,6 +210,10 @@ export async function createStoreProduct(product) {
       price: Number(product.price),
       stock_quantity: Number(product.stock_quantity || 0),
       image_url: product.image_url.trim() || null,
+      product_type: product.product_type || "physical",
+      delivery_method: product.delivery_method || "manual",
+      delivery_note: (product.delivery_note || "").trim() || null,
+      requires_player_id: Boolean(product.requires_player_id),
       is_active: true,
     }],
     prefer: "return=minimal",
