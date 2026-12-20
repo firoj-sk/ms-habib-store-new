@@ -40,7 +40,7 @@ async function getAccessToken() {
   return session.access_token;
 }
 
-async function api(path, { method = "GET", body, token, prefer } = {}) {
+async function api(path, { method = "GET", body, token, prefer, headers = {} } = {}) {
   const authToken = token || await getAccessToken();
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     method,
@@ -49,6 +49,7 @@ async function api(path, { method = "GET", body, token, prefer } = {}) {
       Authorization: `Bearer ${authToken}`,
       "Content-Type": "application/json",
       ...(prefer ? { Prefer: prefer } : {}),
+      ...headers,
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
@@ -104,8 +105,12 @@ export async function uploadSupportChatImage(file) {
   if (!response.ok) throw new Error(result.message || result.error || "ছবি আপলোড করা যায়নি।");
   return `${SUPABASE_URL}/storage/v1/object/public/support-chat-images/${path}`;
 }
-export async function sendCustomerMessage({ name, phone, message, image_url }) {
-  return api("support_messages", { method:"POST", body:[{customer_name:name.trim(),customer_phone:phone.trim(),subject:"সাধারণ জিজ্ঞাসা",message:message.trim() || "ছবি পাঠিয়েছেন",customer_image_url:image_url || null}], prefer:"return=minimal" });
+export async function sendCustomerMessage({ name, phone, message, image_url, chat_token }) {
+  return api("support_messages", { method:"POST", body:[{customer_name:name.trim(),customer_phone:phone.trim(),subject:"সাধারণ জিজ্ঞাসা",message:message.trim() || "ছবি পাঠিয়েছেন",customer_image_url:image_url || null,chat_token}], prefer:"return=minimal", headers:{"x-chat-token":chat_token} });
+}
+export async function getCustomerChatMessages(chat_token, phone) {
+  if (!chat_token || !phone?.trim()) return [];
+  return api("support_messages?select=id,message,customer_image_url,admin_reply,admin_image_url,status,created_at,replied_at&chat_token=eq."+encodeURIComponent(chat_token)+"&customer_phone=eq."+encodeURIComponent(phone.trim())+"&order=created_at.asc", { headers:{"x-chat-token":chat_token} });
 }
 
 export async function createCustomerOrder({ name, phone, address, cart }) {
