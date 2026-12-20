@@ -11,12 +11,30 @@ const saveSession = (session) => {
   else localStorage.removeItem(SESSION_KEY);
 };
 
+async function getAccessToken() {
+  const session = readSession();
+  if (!session?.access_token) return SUPABASE_KEY;
+  if (session.expires_at && session.expires_at * 1000 < Date.now() + 60000 && session.refresh_token) {
+    const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST", headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: session.refresh_token }),
+    });
+    const refreshed = await response.json();
+    if (!response.ok) { saveSession(null); throw new Error("সেশন শেষ হয়েছে। আবার অ্যাডমিন লগইন করুন।"); }
+    const next = { ...session, access_token: refreshed.access_token, refresh_token: refreshed.refresh_token, expires_at: refreshed.expires_at };
+    saveSession(next);
+    return next.access_token;
+  }
+  return session.access_token;
+}
+
 async function api(path, { method = "GET", body, token, prefer } = {}) {
+  const authToken = token || await getAccessToken();
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
     method,
     headers: {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${token || readSession()?.access_token || SUPABASE_KEY}`,
+      Authorization: `Bearer ${authToken}`,
       "Content-Type": "application/json",
       ...(prefer ? { Prefer: prefer } : {}),
     },
@@ -96,7 +114,7 @@ export async function createCustomerOrder({ name, phone, address, cart }) {
 export async function getAdminDashboard() {
   if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
   const [orders, messages] = await Promise.all([
-    api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,created_at,courier_name,tracking_number&order=created_at.desc"),
+    api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,notes,created_at,courier_name,tracking_number&order=created_at.desc"),
     api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,created_at&order=created_at.desc"),
   ]);
   return { orders, messages };
