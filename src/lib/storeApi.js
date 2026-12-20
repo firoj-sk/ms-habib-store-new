@@ -96,7 +96,7 @@ export async function createCustomerOrder({ name, phone, address, cart }) {
     quantity: Number(item.quantity || 1),
     unit_price: Number(item.price),
   }));
-  const [order] = await api("store_orders?select=id,order_number", {
+  await api("store_orders", {
     method: "POST",
     body: [{
       customer_name: name.trim(),
@@ -106,9 +106,9 @@ export async function createCustomerOrder({ name, phone, address, cart }) {
       total_amount: items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0),
       notes: JSON.stringify(items),
     }],
-    prefer: "return=representation",
+    prefer: "return=minimal",
   });
-  return order;
+  return { accepted: true };
 }
 
 export async function getAdminDashboard() {
