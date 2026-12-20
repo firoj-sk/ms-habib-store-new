@@ -113,12 +113,13 @@ export async function createCustomerOrder({ name, phone, address, cart }) {
 
 export async function getAdminDashboard() {
   if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
-  const [orders, messages, products] = await Promise.all([
+  const [orders, messages, products, landingPages] = await Promise.all([
     api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,notes,created_at,courier_name,tracking_number&order=created_at.desc"),
     api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,created_at&order=created_at.desc"),
     api("store_products?select=id,name,price,stock_quantity,is_active,store_categories(name)&order=created_at.desc"),
+    api("store_landing_pages?select=id,title,slug,is_published,created_at&order=created_at.desc"),
   ]);
-  return { orders, messages, products };
+  return { orders, messages, products, landingPages };
 }
 
 
@@ -165,6 +166,14 @@ export async function createStoreProduct(product) {
       image_url: product.image_url.trim() || null,
       is_active: true,
     }],
+    prefer: "return=minimal",
+  });
+}
+
+export async function createLandingPage({ title, slug, content, is_published }) {
+  await api("store_landing_pages", {
+    method: "POST",
+    body: [{ title: title.trim(), slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"), content: { description: content.trim() }, is_published: Boolean(is_published) }],
     prefer: "return=minimal",
   });
 }
