@@ -1,0 +1,95 @@
+const SUPABASE_URL = "https://dioylmjixpphitiskuob.supabase.co";
+const SUPABASE_KEY = "sb_publishable_6rHOh7KuWdc383kC44jtCA_wqDA5LfD";
+const SESSION_KEY = "mshabib_admin_session";
+
+const readSession = () => {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); }
+  catch { return null; }
+};
+const saveSession = (session) => {
+  if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  else localStorage.removeItem(SESSION_KEY);
+};
+
+async function api(path, { method = "GET", body, token, prefer } = {}) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    method,
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token || readSession()?.access_token || SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+      ...(prefer ? { Prefer: prefer } : {}),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  const text = await response.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!response.ok) throw new Error(data?.message || data?.hint || data?.details || "ডেটাবেসে সংযোগ করা যায়নি।");
+  return data;
+}
+
+export async function signInAdmin(email, password) {
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const session = await response.json();
+  if (!response.ok) throw new Error(session.msg || session.message || "ইমেইল বা পাসওয়ার্ড সঠিক নয়।");
+  const userResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}` },
+  });
+  const user = await userResponse.json();
+  if (!userResponse.ok || user?.app_metadata?.role !== "admin") {
+    saveSession(null);
+    throw new Error("এই অ্যাকাউন্টে অ্যাডমিন অনুমতি নেই।");
+  }
+  saveSession({ access_token: session.access_token, refresh_token: session.refresh_token, expires_at: session.expires_at, user });
+  return user;
+}
+
+export function currentAdmin() {
+  const session = readSession();
+  return session?.user?.app_metadata?.role === "admin" ? session.user : null;
+}
+
+export function signOutAdmin() { saveSession(null); }
+
+export async function getStoreCatalog() {
+  const [categories, products] = await Promise.all([
+    api("store_categories?select=id,name,slug,sort_order&is_active=eq.true&order=sort_order.asc"),
+    api("store_products?select=id,name,description,price,compare_at_price,image_url,stock_quantity,category_id,store_categories(name,slug)&is_active=eq.true&order=created_at.desc"),
+  ]);
+  return { categories, products };
+}
+
+export async function sendCustomerMessage({ name, phone, message }) {
+  return api("support_messages", {
+    method: "POST",
+    body: [{ customer_name: name.trim(), customer_phone: phone.trim(), subject: "সাধারণ জিজ্ঞাসা", message: message.trim() }],
+    prefer: "return=minimal",
+  });
+}
+
+export async function createCustomerOrder({ name, phone, address, cart }) {
+  const [order] = await api("store_orders?select=id,order_number", {
+    method: "POST",
+    body: [{ customer_name: name.trim(), customer_phone: phone.trim(), delivery_address: address.trim(), status: "pending", total_amount: cart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity || 1), 0) }],
+    prefer: "return=representation",
+  });
+  await api("store_order_items", {
+    method: "POST",
+    body: cart.map(item => ({ order_id: order.id, product_id: item.dbId || null, product_name: item.name, quantity: Number(item.quantity || 1), unit_price: Number(item.price) })),
+    prefer: "return=minimal",
+  });
+  return order;
+}
+
+export async function getAdminDashboard() {
+  if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
+  const [orders, messages] = await Promise.all([
+    api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,created_at,courier_name,tracking_number&order=created_at.desc"),
+    api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,created_at&order=created_at.desc"),
+  ]);
+  return { orders, messages };
+}
