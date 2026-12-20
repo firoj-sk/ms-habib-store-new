@@ -136,3 +136,17 @@ export async function replyToSupportMessage(messageId, reply) {
     prefer: "return=minimal",
   });
 }
+
+
+export async function getTrackingSettings() {
+  const rows = await api("store_tracking_settings?select=google_tag_id,meta_pixel_id,tiktok_pixel_id&limit=1");
+  return rows?.[0] || {};
+}
+
+export async function saveTrackingSettings(settings) {
+  await api("store_tracking_settings?on_conflict=id", {
+    method: "POST",
+    body: [{ id: 1, google_tag_id: settings.google_tag_id || null, meta_pixel_id: settings.meta_pixel_id || null, tiktok_pixel_id: settings.tiktok_pixel_id || null }],
+    prefer: "resolution=merge-duplicates,return=minimal",
+  });
+}
