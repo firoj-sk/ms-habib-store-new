@@ -177,3 +177,6 @@ export async function createLandingPage({ title, slug, content, is_published }) 
     prefer: "return=minimal",
   });
 }
+
+export async function getPublishedLandingPages() { return api("store_landing_pages?select=title,slug,content&is_published=eq.true&order=created_at.desc"); }
+export async function getPublishedLandingPage(slug) { const rows = await api("store_landing_pages?select=title,slug,content&slug=eq." + encodeURIComponent(slug) + "&is_published=eq.true&limit=1"); return rows?.[0] || null; }
