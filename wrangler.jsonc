@@ -1,6 +1,7 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ms-habib-store-new",
+  "name": "ms-habib-store-final",
   "compatibility_date": "2026-12-20",
   "assets": {
     "directory": "./dist",
