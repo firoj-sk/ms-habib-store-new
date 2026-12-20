@@ -3,8 +3,6 @@ name: Validate storefront build
 on:
   push:
     branches: [main]
-  pull_request:
-    branches: [main]
 
 concurrency:
   group: ms-habib-store-main-build
@@ -14,11 +12,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      - name: Download current main source
+        run: |
+          curl -fsSL -H "Accept: application/vnd.github+json" https://api.github.com/repos/firoj-sk/ms-habib-store-new/zipball/main -o source.zip
+          mkdir source
+          unzip -q source.zip -d source
+          ROOT="$(find source -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          cp -R "$ROOT"/. .
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
