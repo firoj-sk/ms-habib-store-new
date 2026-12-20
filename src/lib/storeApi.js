@@ -113,7 +113,7 @@ export async function createCustomerOrder({ name, phone, address, cart }) {
 
 export async function getAdminDashboard() {
   if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
-  const [orders, messages] = await Promise.all([
+  const [orders, messages, products] = await Promise.all([
     api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,notes,created_at,courier_name,tracking_number&order=created_at.desc"),
     api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,created_at&order=created_at.desc"),
     api("store_products?select=id,name,price,stock_quantity,is_active,store_categories(name)&order=created_at.desc"),
