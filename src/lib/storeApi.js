@@ -2,9 +2,12 @@ const SUPABASE_URL = "https://dioylmjixpphitiskuob.supabase.co";
 const SUPABASE_KEY = "sb_publishable_6rHOh7KuWdc383kC44jtCA_wqDA5LfD";
 const SESSION_KEY = "mshabib_admin_session";
 const STORE_OWNER_ID = "6dcd255d-7e51-426f-ac54-337ff27d5aa5";
-const isStoreOwner = () => currentAdmin()?.id === STORE_OWNER_ID;\nconst isStoreStaff = () => currentAdmin()?.app_metadata?.store_role === "staff" && !isStoreOwner();\nconst canPerformStaffTask = () => isStoreOwner() || isStoreStaff();
+const isStoreOwner = () => currentAdmin()?.id === STORE_OWNER_ID;
+const isStoreStaff = () => currentAdmin()?.app_metadata?.store_role === "staff" && !isStoreOwner();
+const canPerformStaffTask = () => isStoreOwner() || isStoreStaff();
 async function queueChange(action_type, payload) {
   if (isStoreOwner()) return false;
+  if (isStoreStaff() && ["product_create", "order_status", "support_reply"].includes(action_type)) return false;
   const user = currentAdmin();
   if (!user) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
   await api("store_change_requests", { method: "POST", body: [{ action_type, payload, requested_by: user.id, requested_email: user.email, status: "pending" }], prefer: "return=minimal" });
@@ -122,7 +125,8 @@ export async function createCustomerOrder({ name, phone, address, cart }) {
 
 export async function getAdminDashboard() {
   if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
-  const staff = isStoreStaff();\n  const [orders, messages, products, landingPages, requests] = await Promise.all([
+  const staff = isStoreStaff();
+  const [orders, messages, products, landingPages, requests] = await Promise.all([
     api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,notes,created_at,courier_name,tracking_number,steadfast_consignment_id,steadfast_tracking_code,steadfast_status&order=created_at.desc"),
     api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,created_at&order=created_at.desc"),
     api("store_products?select=id,name,price,stock_quantity,is_active,store_categories(name)&order=created_at.desc"),
