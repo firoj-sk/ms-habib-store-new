@@ -34,3 +34,10 @@ main{max-width:1240px;margin:auto;padding:30px 34px 70px}.hero{min-height:440px;
 .admin-list strong{font-size:11px;color:#d8b86f}
 .product-photo{position:relative;width:100%;height:100%;object-fit:cover;z-index:1}
 @media(max-width:600px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-topline{align-items:flex-start;gap:10px}.admin-list>div{padding:11px}}
+
+
+.checkout-button,.checkout-form button{width:100%;margin-top:12px;border:0;background:linear-gradient(135deg,#dfc27d,#b68b3d);color:#17140e;padding:12px 15px;font:700 13px 'Hind Siliguri',sans-serif;border-radius:3px;cursor:pointer}
+.checkout-form{display:flex;flex-direction:column;gap:9px;margin-top:16px}
+.checkout-form h3{font-size:14px;color:#e8d8b5;margin:0 0 3px}
+.checkout-form input,.checkout-form textarea{width:100%;background:#0b1019;border:1px solid #ffffff25;color:#f5f1e8;padding:11px;font:12px 'Hind Siliguri',sans-serif;resize:vertical}
+.checkout-form button:disabled{opacity:.6;cursor:wait}
