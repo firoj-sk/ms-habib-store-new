@@ -184,3 +184,21 @@ export async function getPublishedLandingPage(slug) { const rows = await api("st
 export async function updateCourierDetails(orderId, details) {
   await api("store_orders?id=eq." + encodeURIComponent(orderId), { method: "PATCH", body: details, prefer: "return=minimal" });
 }
+
+
+export async function bookSteadfastOrder(orderId) {
+  if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
+  const token = await getAccessToken();
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/steadfast-booking`, {
+    method: "POST",
+    headers: {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ orderId }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "Steadfast বুকিং করা যায়নি।");
+  return result;
+}
