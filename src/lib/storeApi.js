@@ -93,12 +93,19 @@ export async function getStoreCatalog() {
   return { categories, products };
 }
 
-export async function sendCustomerMessage({ name, phone, message }) {
-  return api("support_messages", {
-    method: "POST",
-    body: [{ customer_name: name.trim(), customer_phone: phone.trim(), subject: "সাধারণ জিজ্ঞাসা", message: message.trim() }],
-    prefer: "return=minimal",
-  });
+export async function uploadSupportChatImage(file) {
+  if (!file || !["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)) throw new Error("JPG, PNG, WEBP বা GIF ছবি নির্বাচন করুন।");
+  if (file.size > 5 * 1024 * 1024) throw new Error("ছবির সাইজ ৫ MB-এর মধ্যে হতে হবে।");
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  const token = await getAccessToken();
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/support-chat-images/${path}`, { method:"POST", headers:{apikey:SUPABASE_KEY,Authorization:`Bearer ${token}`,"Content-Type":file.type,"x-upsert":"false"}, body:file });
+  const result = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(result.message || result.error || "ছবি আপলোড করা যায়নি।");
+  return `${SUPABASE_URL}/storage/v1/object/public/support-chat-images/${path}`;
+}
+export async function sendCustomerMessage({ name, phone, message, image_url }) {
+  return api("support_messages", { method:"POST", body:[{customer_name:name.trim(),customer_phone:phone.trim(),subject:"সাধারণ জিজ্ঞাসা",message:message.trim() || "ছবি পাঠিয়েছেন",customer_image_url:image_url || null}], prefer:"return=minimal" });
 }
 
 export async function createCustomerOrder({ name, phone, address, cart }) {
@@ -128,7 +135,7 @@ export async function getAdminDashboard() {
   const staff = isStoreStaff();
   const [orders, messages, products, landingPages, requests] = await Promise.all([
     api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,notes,created_at,courier_name,tracking_number,steadfast_consignment_id,steadfast_tracking_code,steadfast_status&order=created_at.desc"),
-    api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,created_at&order=created_at.desc"),
+    api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,customer_image_url,admin_image_url,created_at&order=created_at.desc"),
     api("store_products?select=id,name,price,stock_quantity,is_active,store_categories(name)&order=created_at.desc"),
     api("store_landing_pages?select=id,title,slug,is_published,created_at&order=created_at.desc"),
     isStoreOwner() ? api("store_change_requests?select=id,action_type,payload,requested_by,requested_email,status,created_at&status=eq.pending&order=created_at.asc") : Promise.resolve([]),
@@ -146,13 +153,9 @@ export async function updateOrderStatus(orderId, status) {
   });
 }
 
-export async function replyToSupportMessage(messageId, reply) {
-  if (await queueChange("support_reply", { messageId, reply: reply.trim() })) return { pending: true };
-  await api(`support_messages?id=eq.${encodeURIComponent(messageId)}`, {
-    method: "PATCH",
-    body: { admin_reply: reply.trim(), status: "উত্তর দেওয়া হয়েছে", replied_at: new Date().toISOString() },
-    prefer: "return=minimal",
-  });
+export async function replyToSupportMessage(messageId, reply, image_url = null) {
+  if (await queueChange("support_reply", { messageId, reply: reply.trim(), image_url })) return { pending: true };
+  await api(`support_messages?id=eq.${encodeURIComponent(messageId)}`, { method:"PATCH", body:{admin_reply:reply.trim() || (image_url ? "ছবি পাঠিয়েছেন" : ""),admin_image_url:image_url,status:"উত্তর দেওয়া হয়েছে",replied_at:new Date().toISOString()}, prefer:"return=minimal" });
 }
 
 
