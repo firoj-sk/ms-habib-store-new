@@ -89,26 +89,28 @@ function LandingSalesPage({ page, catalogProducts, onOrder, money }) {
  const images=product?(product.image_urls?.length?product.image_urls:(product.image_url?[product.image_url]:[])):[];
  const benefits=Array.isArray(content.benefits)?content.benefits:[];
  const whyItems=Array.isArray(content.why_buy)&&content.why_buy.length?content.why_buy:benefits;
- const steps=Array.isArray(content.order_steps)&&content.order_steps.length?content.order_steps:["অর্ডার বাটনে চাপ দিন","আপনার নাম, মোবাইল নম্বর ও ঠিকানা লিখুন","অর্ডার নিশ্চিত করুন"];
+ const steps=Array.isArray(content.order_steps)&&content.order_steps.length?content.order_steps:["ফর্ম পূরণ করুন — নাম, মোবাইল ও ঠিকানা দিন","কনফার্মেশন — আমরা কল করে নিশ্চিত করব","পণ্য গ্রহণ করুন — ডেলিভারি সম্পন্ন করুন"];
  const [activeImage,setActiveImage]=useState(0);
  const order=()=>product&&onOrder(product);
- return <div className="sales-page">
-  <div className="sales-topline"><strong>MS HABIB STORE</strong><span>{content.offer_label||"বিশেষ অফার"}</span></div>
-  <section className="sales-hero">
-   <div className="sales-gallery"><span className="sales-discount">{content.offer_label||"বিশেষ অফার"}</span>
-    {images.length?<img className="sales-main-image" src={images[Math.min(activeImage,images.length-1)]} alt={product?.name||page.title}/>:<div className="sales-image-empty">🛍️<small>পণ্যের ছবি শিগগির যোগ হবে</small></div>}
-    {images.length>1&&<div className="sales-thumbs">{images.map((url,i)=><button type="button" key={url+i} className={i===activeImage?"active":""} onClick={()=>setActiveImage(i)}><img src={url} alt={`পণ্যের ছবি ${i+1}`}/></button>)}</div>}
+ const regular=Number(product?.old||0), price=Number(product?.price||0);
+ return <div className="sales-page sales-video-layout">
+  <section className="sales-product-intro">
+   <div className="sales-gallery">
+    {images.length?<><img className="sales-main-image" src={images[Math.min(activeImage,images.length-1)]} alt={product?.name||page.title}/>{images.length>1&&<div className="sales-thumbs">{images.map((url,i)=><button type="button" key={url+i} className={i===activeImage?"active":""} onClick={()=>setActiveImage(i)}><img src={url} alt={`পণ্যের ছবি ${i+1}`}/></button>)}</div>}</>:<div className="sales-image-empty">🛍️<small>পণ্যের ছবি শিগগির যোগ হবে</small></div>}
    </div>
-   <div className="sales-copy"><span className="sales-eyebrow">MS HABIB STORE · PRODUCT OFFER</span><h1>{page.title}</h1>{content.subtitle&&<h2>{content.subtitle}</h2>}<p>{content.description||""}</p>
-    {benefits.length>0&&<ul className="sales-benefits">{benefits.map((item,i)=><li key={i}><b>✓</b>{item}</li>)}</ul>}
+   <div className="sales-intro-copy">
+    <span className="sales-discount-pill">♨ {content.offer_label||"বিশেষ অফার"}</span>
+    <h1>{page.title}</h1>
+    {content.subtitle&&<h2>{content.subtitle}</h2>}
+    {content.description&&<p className="sales-description">{content.description}</p>}
+    {benefits.length>0&&<ul className="sales-benefits">{benefits.slice(0,5).map((item,i)=><li key={i}><b>✓</b><span>{item}</span></li>)}</ul>}
+    {product&&<><div className="sales-price-line"><strong>{money(price)}</strong>{regular>price&&<del>{money(regular)}</del>}</div><button className="sales-main-order" onClick={order}>{content.cta_text||"অর্ডার করুন"}</button><div className="sales-delivery-points"><span>♧ হোম ডেলিভারি</span><span>▣ ক্যাশ অন ডেলিভারি</span></div></>}
    </div>
   </section>
-  {product&&<section className="sales-offer-panel"><div><span>আজকের বিশেষ অফার মূল্য</span><div className="sales-offer-prices"><strong>{money(Number(product.price||0))}</strong>{Number(product.old||0)>Number(product.price||0)&&<del>{money(Number(product.old))}</del>}</div>{Number(product.old||0)>Number(product.price||0)&&<small>আপনার সাশ্রয় {money(Number(product.old)-Number(product.price))}</small>}</div><button onClick={order}>{content.cta_text||"এখনই অর্ডার করুন"} →</button></section>}
-  {whyItems.length>0&&<section className="sales-why"><div className="sales-section-heading"><span>WHY CHOOSE THIS PRODUCT</span><h2>{content.why_title||"কেন এই পণ্যটি বেছে নেবেন?"}</h2><p>{content.why_description||"পণ্যের দেওয়া তথ্য অনুযায়ী গুরুত্বপূর্ণ সুবিধাগুলো দেখে নিন।"}</p></div><div className="sales-why-grid">{whyItems.slice(0,5).map((item,i)=><article key={i}><b>✓</b><p>{item}</p></article>)}</div></section>}
-  <section className="sales-steps"><div className="sales-section-heading"><span>HOW TO ORDER</span><h2>অর্ডার করবেন যেভাবে</h2><p>মাত্র কয়েকটি সহজ ধাপে অর্ডার সম্পন্ন করুন।</p></div><div className="sales-step-grid">{steps.slice(0,4).map((item,i)=><article key={i}><b>{i+1}</b><p>{item}</p></article>)}</div></section>
-  {product&&<section className="sales-last-cta"><h2>পণ্যটি অর্ডার করতে চান?</h2><p>নিচের বাটনে চাপ দিয়ে অর্ডার সম্পন্ন করুন।</p><button onClick={order}>{content.cta_text||"এখনই অর্ডার করুন"} →</button></section>}
-  <div className="sales-footer">MS HABIB STORE · আপনার পছন্দের অনলাইন শপিং গন্তব্য</div>
-  {product&&<div className="sales-sticky"><div><small>অফার মূল্য</small><b>{money(Number(product.price||0))}</b></div><button onClick={order}>{content.cta_text||"এখনই অর্ডার করুন"} →</button></div>}
+  {whyItems.length>0&&<section className="sales-why sales-video-why"><div className="sales-section-heading"><span>WHY CHOOSE THIS PRODUCT</span><h2>{content.why_title||"কেন এই পণ্যটি বেছে নেবেন?"}</h2><p>{content.why_description||"পণ্যের গুরুত্বপূর্ণ সুবিধাগুলো জেনে নিন।"}</p></div><div className="sales-why-grid">{whyItems.slice(0,5).map((item,i)=><article key={i}><b>✓</b><p>{item}</p></article>)}</div></section>}
+  <section className="sales-steps sales-video-steps"><div className="sales-section-heading"><span>ORDER PROCESS</span><h2>☼ অর্ডার করবেন যেভাবে</h2></div><div className="sales-step-grid">{steps.slice(0,4).map((item,i)=><article key={i}><b>{i+1}</b><div><strong>{["ফর্ম পূরণ করুন","কনফার্মেশন","ডেলিভারি"][i]||"অর্ডার সম্পন্ন"}</strong><p>{item}</p></div></article>)}</div></section>
+  {product&&<section className="sales-last-cta"><h2>পণ্যটি অর্ডার করতে চান?</h2><p>এখনই অর্ডার করুন।</p><button onClick={order}>{content.cta_text||"অর্ডার করুন"} →</button></section>}
+  <div className="sales-sticky"><div><b>{product?.name||page.title}</b><small>{regular>price&&<del>{money(regular)} </del>}{product?money(price):""}</small></div>{product&&<button onClick={order}>🛒 অর্ডার করুন</button>}</div>
  </div>;
 }
 
