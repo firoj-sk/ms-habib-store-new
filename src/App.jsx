@@ -343,8 +343,24 @@ export default function App() {
  const regularPrice = Number(product.old || product.compare_at_price || 0);
  const currentPrice = Number(product.price || 0);
  if (regularPrice > currentPrice) {
+  const previousOfferRefusal = bargainHistory.some(row => row.role === "assistant" && /বিশেষ অফারমূল্যে/.test(row.text || ""));
+  const question = message.trim();
+  if (previousOfferRefusal) {
+   const reply = "আপনার অনুরোধটি এডমিন প্যানেলে পাঠিয়ে দেওয়া হয়েছে। আমাদের একজন এজেন্ট দ্রুত আপনার সঙ্গে যোগাযোগ করবেন এবং বিষয়টি নিয়ে কথা বলবেন।";
+   setBargainBusy(true); setSupportStatus("");
+   try {
+    await sendCustomerMessage({ name:supportName || "কাস্টমার", phone:supportPhone || "", message:"বিশেষ অফারের পণ্যে অতিরিক্ত ছাড়ের অনুরোধ। পণ্য: " + product.name + "। বর্তমান অফার মূল্য: " + currentPrice + " টাকা। কাস্টমারের অনুরোধ: " + question, chat_token:chatToken });
+    setBargainHistory(rows => [...rows, { role:"user", text:question }, { role:"assistant", text:reply }]);
+    setCustomerAiReplies(rows => [...rows, { id:crypto.randomUUID(), answer:reply }]);
+    setMessage("");
+    setSupportStatus(reply);
+    setCustomerChatMessages(await getCustomerChatMessages(chatToken, supportPhone));
+   } catch (err) { setSupportStatus("আপনার অনুরোধটি পাঠানো যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।"); }
+   finally { setBargainBusy(false); }
+   return;
+  }
   const reply = "এটি আমাদের বিশেষ অফারমূল্যে দেওয়া হচ্ছে। এই পণ্যের দামে আর কোনো ছাড় বা দামাদামির সুযোগ নেই। অফার মূল্যেই অর্ডার করতে পারবেন।";
-  setBargainHistory(rows => [...rows, { role:"user", text:message.trim() }, { role:"assistant", text:reply }]);
+  setBargainHistory(rows => [...rows, { role:"user", text:question }, { role:"assistant", text:reply }]);
   setBargainOffer(null);
   setCustomerAiReplies(rows => [...rows, { id:crypto.randomUUID(), answer:reply }]);
   setMessage("");
