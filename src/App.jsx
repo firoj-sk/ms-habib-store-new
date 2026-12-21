@@ -359,16 +359,16 @@ export default function App() {
   const handlePlayAdVoice = async () => {
     try {
       let voiceBlob = adGeneratedVoice;
+      let previewUrl = adVoiceUrl;
       if (!voiceBlob) {
         if (!adScript.trim()) { setAdStatus("আগে AI দিয়ে বিজ্ঞাপনের লেখা তৈরি করুন।"); return; }
         setAdBusy(true); setAdStatus("AI বাংলা ভয়েস তৈরি হচ্ছে...");
         voiceBlob = await generateAdVoice(adScript);
         setAdGeneratedVoice(voiceBlob);
-        const url = URL.createObjectURL(voiceBlob);
+        previewUrl = URL.createObjectURL(voiceBlob);
         if (adVoiceUrl) URL.revokeObjectURL(adVoiceUrl);
-        setAdVoiceUrl(url);
+        setAdVoiceUrl(previewUrl);
       }
-      const previewUrl = adVoiceUrl || URL.createObjectURL(voiceBlob);
       const player = new Audio(previewUrl);
       await player.play();
       setAdStatus("বাংলা AI ভয়েস বাজছে।");
