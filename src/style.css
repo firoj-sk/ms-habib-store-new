@@ -301,3 +301,7 @@ main{max-width:1240px;margin:auto;padding:30px 34px 70px}.hero{min-height:440px;
  .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .admin-dashboard .staff-management,.admin-dashboard .pixel-settings,.admin-dashboard .customer-lookup{padding:13px!important}
 }
+
+
+/* Admin section helper text */
+.admin-section-hint{margin:-8px 0 16px!important;color:#64748b;font-size:13px;line-height:1.6}.admin-menu-target{scroll-margin-top:22px}
