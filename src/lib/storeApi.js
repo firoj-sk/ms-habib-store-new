@@ -397,7 +397,7 @@ async function staffManagement(action, extra = {}) {
   return result;
 }
 export async function getStoreStaff() { return (await staffManagement("list")).staff || []; }
-export async function inviteStoreStaff(email) { return staffManagement("invite", { email }); }
+export async function inviteStoreStaff(email, store_role = "worker") { return staffManagement("invite", { email, store_role }); }
 export async function setStoreStaffActive(user_id, active) { return staffManagement(active ? "enable" : "disable", { user_id }); }
 
 
