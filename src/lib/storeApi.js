@@ -200,7 +200,7 @@ export async function getAdminDashboard() {
     api("support_messages?select=id,customer_name,customer_phone,message,status,ai_reply,admin_reply,customer_image_url,admin_image_url,created_at&order=created_at.desc"),
     api("store_products?select=id,name,description,price,compare_at_price,image_url,image_urls,category_id,stock_quantity,is_active,product_type,delivery_method,delivery_note,requires_player_id,store_categories(name)&order=created_at.desc"),
     api("store_landing_pages?select=id,title,slug,content,is_published,created_at&order=created_at.desc"),
-    isStoreOwner() ? api("store_change_requests?select=id,action_type,payload,requested_by,requested_email,status,created_at&status=eq.pending&order=created_at.asc") : Promise.resolve([]),
+    canManageStore() ? api("store_change_requests?select=id,action_type,payload,requested_by,requested_email,status,created_at&status=eq.pending&order=created_at.asc") : Promise.resolve([]),
   ]);
   return { orders, messages, products, landingPages, requests };
 }
@@ -354,7 +354,7 @@ export async function bookSteadfastOrder(orderId) {
 
 
 export async function reviewStoreChangeRequest(requestId, decision) {
-  if (!isStoreOwner()) throw new Error("শুধু Owner অনুমোদন দিতে পারবেন।");
+  if (!canManageStore()) throw new Error("শুধু Owner বা Moderator অনুমোদন দিতে পারবেন।");
   const rows = await api("store_change_requests?id=eq." + encodeURIComponent(requestId) + "&select=id,action_type,payload,status&limit=1");
   const request = rows?.[0];
   if (!request || request.status !== "pending") throw new Error("অনুরোধটি পাওয়া যায়নি বা আগেই পর্যালোচনা হয়েছে।");
@@ -388,7 +388,7 @@ export const canManageStoreAccount = () => canManageStore();
 export const isStaffAccount = () => isStoreStaff();
 
 async function staffManagement(action, extra = {}) {
-  if (!isStoreOwner()) throw new Error("শুধু Owner কর্মী ব্যবস্থাপনা করতে পারবেন।");
+  if (!canManageStore()) throw new Error("শুধু Owner বা Moderator কর্মী ব্যবস্থাপনা করতে পারবেন।");
   const token = await getAccessToken();
   const response = await fetch(`${SUPABASE_URL}/functions/v1/store-staff-management`, {
     method: "POST",
