@@ -233,19 +233,21 @@ export async function uploadStoreProductImage(file) {
 export async function updateStoreProduct(productId, product) {
   if (!isStoreOwner() && !isStoreStaff()) throw new Error("পণ্য সম্পাদনার অনুমতি নেই।");
   if (await queueChange("product_update", { productId, product })) return { pending: true };
+  const body = { updated_at: new Date().toISOString() };
+  if (Object.prototype.hasOwnProperty.call(product, "name")) body.name = String(product.name || "").trim();
+  if (Object.prototype.hasOwnProperty.call(product, "description")) body.description = String(product.description || "").trim();
+  if (Object.prototype.hasOwnProperty.call(product, "category_id")) body.category_id = product.category_id || null;
+  if (Object.prototype.hasOwnProperty.call(product, "price")) body.price = Number(product.price);
+  if (Object.prototype.hasOwnProperty.call(product, "compare_at_price")) body.compare_at_price = product.compare_at_price ? Number(product.compare_at_price) : null;
+  if (Object.prototype.hasOwnProperty.call(product, "stock_quantity")) body.stock_quantity = Number(product.stock_quantity || 0);
+  if (Object.prototype.hasOwnProperty.call(product, "image_url")) body.image_url = product.image_url || product.image_urls?.[0] || null;
+  if (Object.prototype.hasOwnProperty.call(product, "image_urls")) body.image_urls = Array.isArray(product.image_urls) ? product.image_urls.slice(0, 8) : [];
+  if (Object.prototype.hasOwnProperty.call(product, "product_type")) body.product_type = product.product_type;
+  if (Object.prototype.hasOwnProperty.call(product, "delivery_method")) body.delivery_method = product.delivery_method;
+  if (Object.prototype.hasOwnProperty.call(product, "delivery_note")) body.delivery_note = String(product.delivery_note || "").trim() || null;
+  if (Object.prototype.hasOwnProperty.call(product, "requires_player_id")) body.requires_player_id = Boolean(product.requires_player_id);
   await api("store_products?id=eq." + encodeURIComponent(productId), {
-    method: "PATCH",
-    body: {
-      name: product.name.trim(), description: (product.description || "").trim(),
-      category_id: product.category_id, price: Number(product.price),
-      compare_at_price: product.compare_at_price ? Number(product.compare_at_price) : null,
-      stock_quantity: Number(product.stock_quantity || 0),
-      image_url: product.image_url || product.image_urls?.[0] || null,
-      image_urls: Array.isArray(product.image_urls) ? product.image_urls.slice(0, 8) : [],
-      product_type: product.product_type || "physical", delivery_method: product.delivery_method || "manual",
-      delivery_note: (product.delivery_note || "").trim() || null,
-      requires_player_id: Boolean(product.requires_player_id), updated_at: new Date().toISOString()
-    }, prefer: "return=minimal"
+    method: "PATCH", body, prefer: "return=minimal"
   });
 }
 export async function deleteStoreProduct(productId) {
