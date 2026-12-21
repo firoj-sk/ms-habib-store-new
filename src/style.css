@@ -327,3 +327,12 @@ main{max-width:1240px;margin:auto;padding:30px 34px 70px}.hero{min-height:440px;
 
 /* Compact mobile hero so the product section appears sooner */
 @media(max-width:760px){.hero{min-height:0;padding:25px 18px 12px}.hero h1{font-size:29px;line-height:1.22;margin:13px 0 7px}.hero-copy>p{font-size:11px;line-height:1.55;margin:7px 0}.hero-actions{margin-top:13px}.hero-trust{margin-top:12px;line-height:1.7}.hero-art{position:relative;right:auto;top:auto;bottom:auto;transform:none;width:100%;height:145px;margin-top:4px}.orbit{width:135px;height:135px}.orbit-two{width:108px;height:108px}.hero-glow{width:110px;height:110px}.hero-card{width:100px;height:122px;padding:8px}.hero-card-top{font-size:6px}.shopping-art{font-size:32px;margin:8px 0 3px}.hero-card strong{font-size:9px}.hero-card small{font-size:6px;margin-top:4px}.float-label{font-size:7px;padding:5px 7px}.label-left{left:10%;top:38%}.label-right{right:8%;bottom:22%}.hero-spark{right:17%;top:4%;font-size:13px}.hero-count{bottom:5px;right:8px}}
+
+/* Category-specific pictograms and recognizable digital-service marks */
+.category-pill{display:inline-flex;align-items:center;gap:8px}
+.category-icon{width:25px;height:25px;flex:0 0 25px;display:inline-grid;place-items:center;border-radius:8px;background:#ffffff12;font-size:17px;line-height:1}
+.category-pill span.category-icon{margin:0}
+.category-brand{font-family:Arial,sans-serif;font-weight:900;font-size:17px;letter-spacing:-1px}
+.category-brand.netflix{color:#e50914;background:#fff1f1}
+.category-brand.youtube{color:#fff;background:#e62117;font-size:12px;border-radius:7px}
+@media(max-width:760px){.category-pill{gap:6px}.category-icon{width:23px;height:23px;flex-basis:23px;font-size:15px}.category-brand{font-size:15px}.category-brand.youtube{font-size:11px}}
