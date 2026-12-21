@@ -316,13 +316,13 @@ export async function inviteStoreStaff(email) { return staffManagement("invite",
 export async function setStoreStaffActive(user_id, active) { return staffManagement(active ? "enable" : "disable", { user_id }); }
 
 
-export async function askAdminAI(question, dashboardContext) {
+export async function askAdminAI(question, dashboardContext, mode = "text") {
   if (!isStoreOwner()) throw new Error("শুধু Store Owner AI সহকারী ব্যবহার করতে পারবেন।");
   const token = await getAccessToken();
   const response = await fetch(`${SUPABASE_URL}/functions/v1/admin-ai-assistant`, {
     method: "POST",
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ question, dashboardContext }),
+    body: JSON.stringify({ question, dashboardContext, mode }),
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "AI সহকারীর উত্তর পাওয়া যায়নি।");
