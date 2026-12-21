@@ -311,7 +311,9 @@ export default function App() {
     if (!adForm.title.trim() || !adForm.description.trim() || !adForm.regularPrice.trim()) { setAdStatus("পণ্যের নাম, বিবরণ ও আসল দাম দিন।"); return; }
     setAdBusy(true); setAdStatus("");
     try {
-      const prompt = "বাংলাদেশি ক্রেতাদের জন্য ১০-১৫ সেকেন্ডের একটি আকর্ষণীয়, সংক্ষিপ্ত বাংলা ভিডিও বিজ্ঞাপনের ভয়েসওভার স্ক্রিপ্ট লিখুন। শুধু প্রদত্ত তথ্য ব্যবহার করুন, কোনো অজানা বৈশিষ্ট্য বা দাবি বানাবেন না। অফার না থাকলে অফার দাবি করবেন না। ৩টি ছোট বাক্য দিন, শেষে MS HABIB STORE-এ অর্ডারের আহ্বান রাখুন।";
+      const targetSeconds = Number(adForm.duration) || 10;
+      const wordTarget = targetSeconds <= 10 ? "২২-২৮টি" : "৩২-৪০টি";
+      const prompt = `বাংলাদেশি ক্রেতাদের জন্য ঠিক ${targetSeconds} সেকেন্ডের বিজ্ঞাপনের বাংলা ভয়েসওভার স্ক্রিপ্ট লিখুন। স্ক্রিপ্টটি ${wordTarget} সহজ, স্বাভাবিক বাংলা শব্দের মধ্যে রাখুন, যাতে স্বাভাবিক গতিতে পড়লে নির্বাচিত সময়ের কাছাকাছি হয়। ২-৩টি ছোট বাক্য লিখুন। শুধু প্রদত্ত পণ্যের তথ্য, দাম ও অফার ব্যবহার করুন; অজানা বৈশিষ্ট্য বা দাবি বানাবেন না। অফার না থাকলে অফার দাবি করবেন না। শেষে সংক্ষিপ্তভাবে MS HABIB STORE-এ অর্ডারের আহ্বান রাখুন। শুধু ভয়েসে বলার স্ক্রিপ্ট দিন—শিরোনাম, ব্যাখ্যা, সময়ের লেবেল বা অতিরিক্ত কথা নয়।`;
       const answer = await askAdminAI(prompt, { product_name:adForm.title, description:adForm.description, regular_price:Number(adForm.regularPrice), offer_price:adForm.offerPrice ? Number(adForm.offerPrice) : null, duration_seconds:Number(adForm.duration) });
       setAdScript(String(answer || "").trim());
       setAdGeneratedVoice(null);
