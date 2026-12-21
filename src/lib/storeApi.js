@@ -105,15 +105,29 @@ export async function uploadSupportChatImage(file) {
   if (!response.ok) throw new Error(result.message || result.error || "ছবি আপলোড করা যায়নি।");
   return `${SUPABASE_URL}/storage/v1/object/public/support-chat-images/${path}`;
 }
-export async function askCustomerChatAI(question) {
+export async function askCustomerChatAI(question, options = {}) {
   const response = await fetch(`${SUPABASE_URL}/functions/v1/customer-chat-assistant`, {
     method: "POST",
     headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ question }),
+    body: JSON.stringify({ question, product: options.product || null, history: options.history || [] }),
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "AI উত্তর পাওয়া যায়নি।");
-  return result.answer || "উত্তর পাওয়া যায়নি।";
+  return options.product ? result : (result.reply || "উত্তর পাওয়া যায়নি।");
+}
+export async function createNegotiatedOrder({ name, phone, address, digital_customer_info, product, agreed_price }) {
+  if (!product?.dbId && !product?.id) throw new Error("পণ্য নির্বাচন করুন।");
+  const rows = await api("rpc/create_negotiated_store_order", {
+    method: "POST",
+    body: {
+      p_customer_name: name.trim(),
+      p_customer_phone: phone.trim(),
+      p_delivery_address: (address || "").trim(),
+      p_digital_customer_info: (digital_customer_info || "").trim() || null,
+      p_items: [{ product_id: product.dbId || product.id, quantity: 1, agreed_unit_price: Number(agreed_price).toFixed(2) }],
+    },
+  });
+  return rows;
 }
 
 export async function sendCustomerMessage({ name, phone, message, image_url, chat_token }) {
