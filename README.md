@@ -13,3 +13,5 @@ A general multi-category marketplace project, starting with agricultural product
 - Admin access is checked against the Supabase Auth app_metadata.role = admin claim. Do not place service-role keys in browser code.
 
 The admin route is opened with /?admin=1. A Supabase Auth user must have the admin app-metadata role to sign in. Steadfast booking is handled by the `steadfast-booking` Supabase Edge Function (JWT required; admin app_metadata role checked). Before live booking, add `STEADFAST_API_KEY` and `STEADFAST_SECRET_KEY` as Supabase Edge Function secrets. Never put these values in GitHub or frontend code. The admin order panel includes a deliberate confirmation before a real parcel is booked. The AI assistant still requires its own model/provider credentials and server-side integration.
+
+- Product gallery supports up to eight photos selected directly from a device gallery; full images are displayed without cropping.
