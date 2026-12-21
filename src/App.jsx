@@ -699,43 +699,7 @@ export default function App() {
 {customerLookupPhone.trim().length>0 && searchedCustomerPhone.length<6 && <small>কমপক্ষে ৬টি সংখ্যা লিখুন।</small>}
 {searchedCustomerPhone.length >= 6 ? (customerOrders.length > 0 ? <div className="customer-profile-result"><div className="customer-profile-head"><div><b>{customerOrders[0].customer_name || "কাস্টমার"}</b><span>{customerOrders[0].customer_phone}</span></div><button type="button" onClick={()=>setCustomerLookupPhone("")}>মুছুন</button></div><div className="customer-profile-stats"><div><b>{customerOrderStats.total}</b><span>মোট অর্ডার</span></div><div><b>{customerOrderStats.received}</b><span>রিসিভ করেছে</span></div><div><b>{customerOrderStats.cancelled}</b><span>ক্যানসেল</span></div><div><b>{customerOrderStats.notReceived}</b><span>রিসিভ করেনি / রিটার্ন</span></div><div><b>{customerOrderStats.inProgress}</b><span>চলমান</span></div></div><h3>এই কাস্টমারের অর্ডার ইতিহাস</h3><div className="admin-list">{customerOrders.map(order=><div key={order.id}><b>অর্ডার #{order.order_number || order.id.slice(0,8)}</b><span>{new Date(order.created_at).toLocaleString("bn-BD")} · {money(order.total_amount)}</span><strong>স্ট্যাটাস: {({pending:"নতুন / পেন্ডিং",confirmed:"নিশ্চিত",processing:"প্রস্তুত হচ্ছে",shipped:"কুরিয়ারে পাঠানো",delivered:"ডেলিভারি পেয়েছে",cancelled:"ক্যানসেল",returned:"রিসিভ করেনি / রিটার্ন"})[order.status] || order.status}</strong>{order.delivery_address && <small>ঠিকানা: {order.delivery_address}</small>}</div>)}</div></div> : <p>এই নম্বরে কোনো অর্ডার পাওয়া যায়নি।</p>) : null}
 </div>
-<h2 id="admin-customer-stats" className="admin-menu-target">কাস্টমারভিত্তিক অর্ডার হিসাব</h2><div className="admin-list">{customerStats.map(customer=><div key={customer.phone || customer.name}><b>{customer.name}</b><span>{customer.phone}</span><strong>মোট {customer.total}টি · রিসিভ {customer.received}টি · রিটার্ন {customer.returned}টি · বাতিল {customer.cancelled}টি</strong></div>)}{!customerStats.length && <p>কাস্টমারের অর্ডার আসলে এখানে হিসাব দেখা যাবে।</p>}</div></> }<h2 id="admin-support-inbox" className="admin-menu-target">কাস্টমার মেসেজ · Help &amp; Support Inbox</h2><div className="admin-list">{adminData.messages.map(m=><div key={m.id}><b>{m.customer_name} · {m.customer_phone}</b><span>{m.message}</span>{m.customer_image_url && <a href={m.customer_image_url} target="_blank" rel="noreferrer"><img className="chat-attachment" src={m.customer_image_url} alt="কাস্টমারের পাঠানো ছবি" /></a>}{m.ai_reply && <small>AI উত্তর: {m.ai_reply}</small>}<small>{m.status}</small>{m.admin_reply && <small>আপনার উত্তর: {m.admin_reply}</small>}{m.admin_image_url && <a href={m.admin_image_url} target="_blank" rel="noreferrer"><img className="chat-attachment" src={m.admin_image_url} alt="অ্যাডমিনের পাঠানো ছবি" /></a>}<div className="admin-reply-row"><input value={replyDrafts[m.id] || ""} onChange={e=>setReplyDrafts(current=>({...current,[m.id]:e.target.value}))} placeholder="কাস্টমারকে উত্তর লিখুন..." /><label className="chat-image-picker">📎 ছবি<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e=>setStaffChatImages(current=>({...current,[m.id]:e.target.files?.[0] || null}))} /></label><button onClick={()=>handleSupportReply(m.id)}>উত্তর / ছবি পাঠান</button></div></div>)}{!adminData.messages.length && <p>নতুন মেসেজ নেই।</p>}</div></>}</div></main> : panel === "landing-detail" ? (
-      <main className="subpage">
-        <button className="back-link" onClick={() => setPanel("")}>← দোকানে ফিরে যান</button>
-        {activeLandingPage ? (
-          <LandingSalesPage
-            page={activeLandingPage}
-            catalogProducts={catalogProducts}
-            onOrder={product => {
-              setCart(items => [...items, {...product, id: product.dbId || product.id}]);
-              setCartOpen(true);
-              setCheckoutOpen(true);
-            }}
-            money={money}
-          />
-        ) : (
-          <div>
-            <h1>এই ল্যান্ডিং পেজটি পাওয়া যায়নি</h1>
-            <p>লিংকটি ভুল হতে পারে অথবা পেজটি প্রকাশ করা হয়নি।</p>
-          </div>
-        )}
-      </main>
-    ) : panel === "landing" ? (
-      <main className="subpage">
-        <button className="back-link" onClick={() => setPanel("")}>← দোকানে ফিরে যান</button>
-        <div className="section-kicker">CAMPAIGN PAGES</div>
-        <h1>লাইভ ল্যান্ডিং পেজ</h1>
-        <p>প্রকাশিত অফার ও প্রচারাভিযানের পেজগুলো এখানে দেখা যাবে।</p>
-        <div className="landing-preview-grid">
-          {publicLandingPages.map(page => (
-            <a key={page.slug} href={"/?page=" + encodeURIComponent(page.slug)}>
-              <b>{page.title}</b><span>প্রচার পেজ খুলুন →</span>
-            </a>
-          ))}
-          {!publicLandingPages.length && <div><b>এখনো কোনো পেজ প্রকাশ করা হয়নি</b><span>অ্যাডমিন প্যানেল থেকে পেজ তৈরি করুন।</span></div>}
-        </div>
-      </main>
-    ) : <>
+<h2 id="admin-customer-stats" className="admin-menu-target">কাস্টমারভিত্তিক অর্ডার হিসাব</h2><div className="admin-list">{customerStats.map(customer=><div key={customer.phone || customer.name}><b>{customer.name}</b><span>{customer.phone}</span><strong>মোট {customer.total}টি · রিসিভ {customer.received}টি · রিটার্ন {customer.returned}টি · বাতিল {customer.cancelled}টি</strong></div>)}{!customerStats.length && <p>কাস্টমারের অর্ডার আসলে এখানে হিসাব দেখা যাবে।</p>}</div></> }<h2 id="admin-support-inbox" className="admin-menu-target">কাস্টমার মেসেজ · Help &amp; Support Inbox</h2><div className="admin-list">{adminData.messages.map(m=><div key={m.id}><b>{m.customer_name} · {m.customer_phone}</b><span>{m.message}</span>{m.customer_image_url && <a href={m.customer_image_url} target="_blank" rel="noreferrer"><img className="chat-attachment" src={m.customer_image_url} alt="কাস্টমারের পাঠানো ছবি" /></a>}{m.ai_reply && <small>AI উত্তর: {m.ai_reply}</small>}<small>{m.status}</small>{m.admin_reply && <small>আপনার উত্তর: {m.admin_reply}</small>}{m.admin_image_url && <a href={m.admin_image_url} target="_blank" rel="noreferrer"><img className="chat-attachment" src={m.admin_image_url} alt="অ্যাডমিনের পাঠানো ছবি" /></a>}<div className="admin-reply-row"><input value={replyDrafts[m.id] || ""} onChange={e=>setReplyDrafts(current=>({...current,[m.id]:e.target.value}))} placeholder="কাস্টমারকে উত্তর লিখুন..." /><label className="chat-image-picker">📎 ছবি<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={e=>setStaffChatImages(current=>({...current,[m.id]:e.target.files?.[0] || null}))} /></label><button onClick={()=>handleSupportReply(m.id)}>উত্তর / ছবি পাঠান</button></div></div>)}{!adminData.messages.length && <p>নতুন মেসেজ নেই।</p>}</div></>}</div></main> : panel === "landing-detail" ? <main className="subpage"><button className="back-link" onClick={() => setPanel("")}>← দোকানে ফিরে যান</button>{activeLandingPage ? <LandingSalesPage page={activeLandingPage} catalogProducts={catalogProducts} onOrder={product => { setCart(items => [...items, {...product, id: product.dbId || product.id}]); setCartOpen(true); setCheckoutOpen(true); }} money={money} /> : <div><h1>এই ল্যান্ডিং পেজটি পাওয়া যায়নি</h1><p>লিংকটি ভুল হতে পারে অথবা পেজটি প্রকাশ করা হয়নি।</p></div>}</main> : panel === "landing" ? <main className="subpage"><button className="back-link" onClick={() => setPanel("")}>← দোকানে ফিরে যান</button><div className="section-kicker">CAMPAIGN PAGES</div><h1>লাইভ ল্যান্ডিং পেজ</h1><p>প্রকাশিত অফার ও প্রচারাভিযানের পেজগুলো এখানে দেখা যাবে।</p><div className="landing-preview-grid">{publicLandingPages.map(page => <a key={page.slug} href={"/?page=" + encodeURIComponent(page.slug)}><b>{page.title}</b><span>প্রচার পেজ খুলুন →</span></a>)}{!publicLandingPages.length && <div><b>এখনো কোনো পেজ প্রকাশ করা হয়নি</b><span>অ্যাডমিন প্যানেল থেকে পেজ তৈরি করুন।</span></div>}</div></main> 
     <main>
       <section className="hero" id="home"><div className="hero-copy"><div className="eyebrow"><span></span> {T.welcome}</div><h1>{T.title1}<br/><em>{T.title2}</em></h1><p>{T.intro}</p><div className="hero-actions"><a className="gold-button" href="#products">{T.shop} <span>↗</span></a><a className="text-link" href="#categories">{T.viewCats}</a></div><div className="hero-trust"><span>✓</span> {T.trust1} <i></i> {T.trust2} <i></i> {T.trust3}</div></div>
         <div className="hero-art"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="hero-glow"></div><div className="hero-card"><div className="hero-card-top">DISCOVER MORE <span>*</span></div><div className="shopping-art">🛒</div><strong>{T.title1}<br/>{T.title2}</strong><small>MS HABIB STORE</small></div><div className="float-label label-left">⌘ &nbsp; Gadgets</div><div className="float-label label-right">⌂ &nbsp; Home &amp; Living</div><div className="hero-spark">*</div></div><div className="hero-count">01 <span>/ 04</span></div>
