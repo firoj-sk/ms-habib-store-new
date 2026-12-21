@@ -28,7 +28,7 @@ export async function createProductAdVideo({ image, title, description, regularP
     }
     audioStream = destination.stream;
     audioStream.getAudioTracks().forEach(track => stream.addTrack(track));
-  } catch (error) { if (voiceFile) throw error; /* Video remains available without generated music if Web Audio is blocked. */ }
+  } catch (error) { /* Video remains available without generated music if Web Audio is blocked. */ }
   const mimeType = ["video/mp4;codecs=h264,aac","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(type => MediaRecorder.isTypeSupported(type)) || "";
   const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
   const chunks = [];
