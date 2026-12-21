@@ -148,7 +148,7 @@ export async function createCustomerOrder({ name, phone, address, digital_custom
   if (!Array.isArray(cart) || cart.length < 1 || cart.length > 50) throw new Error("কার্টে ১ থেকে ৫০টি পণ্য রাখুন।");
   const items = cart.map(item => ({
     product_id: item.dbId || item.id,
-    quantity: 1,
+    quantity: Math.max(1, Math.min(99, Number(item.quantity) || 1)),
   }));
   if (items.some(item => !item.product_id)) throw new Error("কার্টের একটি পণ্যের পরিচয় পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।");
   const rows = await api("rpc/create_store_order", {
