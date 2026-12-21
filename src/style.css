@@ -79,3 +79,67 @@ main{max-width:1240px;margin:auto;padding:30px 34px 70px}.hero{min-height:440px;
 @media(max-width:760px){.landing-ai-builder{padding:14px}.landing-ai-preview{padding:16px}.landing-ai-preview h3{font-size:20px}.landing-campaign{margin:10px 0;padding:22px 17px}.landing-campaign-description{font-size:13px}}
 
 .sales-page{max-width:1120px;margin:18px auto 90px;background:#f7faf7;color:#17251e;border-radius:18px;overflow:hidden;box-shadow:0 22px 70px #0005;font-family:'Hind Siliguri',sans-serif}.sales-topline{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,56px);background:#123b2b;color:#fff;font-weight:700}.sales-topline span{font-size:12px;color:#d9efbd}.sales-hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,4vw,52px);padding:clamp(20px,4vw,48px);align-items:center}.sales-gallery{position:relative;min-height:390px;background:#e9f0e9;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;overflow:hidden}.sales-main-image{width:100%;height:360px;object-fit:contain}.sales-discount{position:absolute;z-index:2;left:16px;top:16px;background:#e04f3d;color:#fff;padding:8px 13px;border-radius:30px;font-size:12px;font-weight:700}.sales-image-empty{display:grid;place-items:center;gap:10px;font-size:90px;color:#8da494}.sales-image-empty small{font-size:12px}.sales-thumbs{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}.sales-thumbs button{width:58px;height:54px;border:1px solid #c6d3c7;border-radius:8px;background:#fff;padding:3px}.sales-thumbs button.active{border:2px solid #1b754c}.sales-thumbs img{width:100%;height:100%;object-fit:contain}.sales-copy{padding:8px 0}.sales-eyebrow{font-size:11px;letter-spacing:.13em;color:#35835b;font-weight:700}.sales-copy h1{font-size:clamp(28px,4.2vw,46px);line-height:1.25;color:#123b2b;margin:14px 0 8px}.sales-copy h2{font-size:clamp(16px,2.3vw,22px);color:#4c705b;margin:0 0 16px}.sales-copy>p{font-size:15px;line-height:1.9;color:#52665a;white-space:pre-line}.sales-pricing{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:20px 0}.sales-pricing strong{font-size:30px;color:#d84d38}.sales-pricing del{font-size:17px;color:#89948c}.sales-pricing span{width:100%;font-size:12px;color:#26804e;font-weight:700}.sales-benefits{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}.sales-benefits li{display:flex;gap:10px;align-items:flex-start;color:#354b3d;font-size:14px}.sales-benefits b{color:#20824e}.sales-order-button{width:100%;border:0;border-radius:9px;background:#16834e;color:#fff;padding:16px;font:700 16px 'Hind Siliguri',sans-serif;cursor:pointer}.sales-steps{margin:0 clamp(20px,4vw,48px) 28px;background:#eaf3eb;border:1px solid #d2e4d4;border-radius:12px;padding:15px 20px}.sales-steps>button{width:100%;display:flex;justify-content:space-between;border:0;background:none;color:#17432d;font:700 16px 'Hind Siliguri',sans-serif;padding:4px 0}.sales-steps ol{margin:12px 0 2px;padding-left:24px;color:#52665a;line-height:2}.sales-steps li b{color:#1c8550}.sales-footer{text-align:center;background:#123b2b;color:#dceadd;padding:20px;font-size:12px}.sales-sticky{display:none}@media(max-width:760px){.sales-page{margin:8px 0 76px;border-radius:12px}.sales-topline{height:44px;padding:0 16px;font-size:12px}.sales-hero{grid-template-columns:1fr;gap:18px;padding:14px}.sales-gallery{min-height:280px;padding:12px}.sales-main-image{height:260px}.sales-copy{padding:4px 4px 12px}.sales-copy h1{font-size:29px;margin:9px 0 6px}.sales-copy h2{font-size:17px;margin-bottom:10px}.sales-copy>p{font-size:13px}.sales-pricing{margin:14px 0}.sales-pricing strong{font-size:26px}.sales-benefits{gap:8px}.sales-benefits li{font-size:13px}.sales-order-button{display:none}.sales-steps{margin:0 14px 18px;padding:12px 14px}.sales-steps>button{font-size:14px}.sales-steps ol{font-size:12px}.sales-footer{padding:16px 12px 84px}.sales-sticky{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -5px 24px #0002;border-top:1px solid #dce8dc}.sales-sticky>div{display:flex;flex-direction:column;gap:1px}.sales-sticky small{font-size:10px;color:#708174}.sales-sticky b{font-size:16px;color:#d84d38}.sales-sticky button{border:0;border-radius:8px;background:#16834e;color:#fff;padding:12px 16px;font:700 13px 'Hind Siliguri',sans-serif;flex:1;max-width:58%}}
+
+/* Video-inspired campaign sections */
+.sales-page{background:#f5f9ef;color:#173c1d;border-radius:0;box-shadow:none;max-width:100%;margin:0 auto 88px;overflow:hidden}
+.sales-topline{background:#0d3e16;padding:0 clamp(16px,5vw,64px);height:54px;color:#fff}
+.sales-topline span{background:#f4d52e;color:#19451b;border-radius:20px;padding:5px 12px;font-weight:800}
+.sales-hero{max-width:1120px;margin:auto;padding:28px clamp(16px,5vw,56px);gap:34px}
+.sales-gallery{background:#fff;border:1px solid #dce9d5;min-height:380px;border-radius:18px;box-shadow:0 8px 30px #153c1510}
+.sales-main-image{height:350px}
+.sales-discount{background:#f2d32b;color:#173e17;font-size:14px;box-shadow:0 3px 12px #0002}
+.sales-copy h1{color:#16471c;font-weight:800}
+.sales-copy h2{color:#467c38}
+.sales-copy>p{color:#3d523e}
+.sales-benefits li{background:#edf6e8;border-radius:9px;padding:9px 12px;color:#214c26}
+.sales-benefits b{background:#16863d;color:#fff;border-radius:50%;width:20px;height:20px;display:inline-grid;place-items:center;flex:0 0 20px}
+.sales-offer-panel{max-width:1000px;margin:4px auto 28px;padding:28px clamp(18px,4vw,42px);border-radius:18px;background:linear-gradient(135deg,#0b5a19,#167b24);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 12px 28px #0a5b1928}
+.sales-offer-panel>div>span{font-size:14px;color:#e5f4d8;font-weight:700}
+.sales-offer-prices{display:flex;align-items:center;gap:14px;margin:5px 0}
+.sales-offer-prices strong{font-size:clamp(30px,5vw,44px);color:#ffe34a;font-weight:900}
+.sales-offer-prices del{font-size:18px;color:#d4e4d0}
+.sales-offer-panel small{color:#d8f5d0;font-weight:700}
+.sales-offer-panel button,.sales-last-cta button{border:0;border-radius:40px;background:#f05a20;color:#fff;padding:14px 26px;font:800 16px 'Hind Siliguri',sans-serif;box-shadow:0 6px 18px #0002;cursor:pointer}
+.sales-why,.sales-steps{max-width:1000px;margin:34px auto;padding:28px clamp(16px,4vw,38px);background:#fff;border:1px solid #e0ead9;border-radius:18px}
+.sales-section-heading{text-align:center;margin:0 auto 22px}
+.sales-section-heading>span{font-size:10px;letter-spacing:.15em;font-weight:800;color:#57934b}
+.sales-section-heading h2{font-size:clamp(22px,3vw,30px);color:#16491e;margin:6px 0}
+.sales-section-heading p{color:#718072;font-size:13px;margin:0}
+.sales-why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.sales-why-grid article{background:#f2f8ed;border:1px solid #e0edd8;border-radius:12px;padding:18px 14px;display:flex;gap:10px;align-items:flex-start}
+.sales-why-grid article>b{width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:#18813a;color:#fff;display:grid;place-items:center}
+.sales-why-grid article p{margin:1px 0;color:#294d2d;font-size:14px;line-height:1.6}
+.sales-step-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sales-step-grid article{border:1px solid #dcebd5;background:#f7fbf4;border-radius:14px;padding:18px 14px;text-align:center}
+.sales-step-grid article>b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#16782b;color:#fff;font-size:18px;margin:0 auto 10px}
+.sales-step-grid article p{font-size:14px;color:#3b583d;line-height:1.65;margin:0}
+.sales-last-cta{max-width:1000px;margin:30px auto;padding:32px 18px;text-align:center;background:#e8f3df;border-radius:18px}
+.sales-last-cta h2{font-size:24px;color:#16491e;margin:0 0 6px}
+.sales-last-cta p{font-size:13px;color:#667866;margin:0 0 18px}
+.sales-footer{background:#0d3e16;color:#dcebd8;padding:24px}
+.sales-sticky{display:none}
+@media(max-width:760px){
+ .sales-page{margin:0 0 74px}
+ .sales-topline{height:48px;padding:0 14px}
+ .sales-hero{grid-template-columns:1fr;gap:16px;padding:14px}
+ .sales-gallery{min-height:280px;padding:12px}
+ .sales-main-image{height:250px}
+ .sales-copy{padding:0 4px 4px}
+ .sales-copy h1{font-size:28px}
+ .sales-copy>p{font-size:13px;line-height:1.8}
+ .sales-offer-panel{margin:14px 12px 22px;padding:20px 16px;align-items:flex-start;flex-direction:column;gap:14px;border-radius:14px}
+ .sales-offer-panel button{width:100%;padding:13px}
+ .sales-why,.sales-steps{margin:18px 12px;padding:22px 14px;border-radius:14px}
+ .sales-why-grid{grid-template-columns:1fr;gap:9px}
+ .sales-why-grid article{padding:12px}
+ .sales-step-grid{grid-template-columns:1fr;gap:9px}
+ .sales-step-grid article{display:flex;align-items:center;text-align:left;gap:12px;padding:12px}
+ .sales-step-grid article>b{margin:0;flex:0 0 34px;width:34px;height:34px}
+ .sales-last-cta{margin:18px 12px;padding:24px 14px}
+ .sales-last-cta h2{font-size:20px}
+ .sales-sticky{position:fixed;z-index:60;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -5px 24px #0002;border-top:1px solid #dce8dc}
+ .sales-sticky>div{display:flex;flex-direction:column;gap:1px}
+ .sales-sticky small{font-size:10px;color:#708174}
+ .sales-sticky b{font-size:16px;color:#d84d38}
+ .sales-sticky button{border:0;border-radius:30px;background:#ef5b20;color:#fff;padding:12px 15px;font:800 13px 'Hind Siliguri',sans-serif;flex:1;max-width:62%}
+}
