@@ -178,7 +178,8 @@ export default function App() {
   const [staffStatus, setStaffStatus] = useState("");
   const [adForm, setAdForm] = useState({ title: "", description: "", regularPrice: "", offerPrice: "", duration: "10", image: null });
   const [adScript, setAdScript] = useState("");
-  const [adGeneratedVoice, setAdGeneratedVoice] = useState(null);\n  const [adVoiceUrl, setAdVoiceUrl] = useState("");
+  const [adGeneratedVoice, setAdGeneratedVoice] = useState(null);
+  const [adVoiceUrl, setAdVoiceUrl] = useState("");
   const [adBusy, setAdBusy] = useState(false);
   const [adProgress, setAdProgress] = useState(0);
   const [adStatus, setAdStatus] = useState("");
