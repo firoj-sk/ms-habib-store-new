@@ -189,7 +189,8 @@ export async function subscribeAdminSupportMessages(onInsert) {
 
 export async function getAdminSupportMessages() {
   if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
-  return api("support_messages?select=id,customer_name,customer_phone,message,status,ai_reply,admin_reply,customer_image_url,admin_image_url,created_at&order=created_at.desc");
+  const rows = await api("support_messages?select=id,customer_name,customer_phone,message,status,ai_reply,admin_reply,customer_image_url,admin_image_url,created_at,replied_at&order=created_at.desc");
+  return rows.sort((a, b) => new Date(b.replied_at || b.created_at || 0).getTime() - new Date(a.replied_at || a.created_at || 0).getTime());
 }
 
 export async function getAdminDashboard() {
@@ -197,7 +198,7 @@ export async function getAdminDashboard() {
   const staff = isStoreStaff();
   const [orders, messages, products, landingPages, requests] = await Promise.all([
     api("store_orders?select=id,order_number,customer_name,customer_phone,delivery_address,status,total_amount,notes,digital_customer_info,created_at,courier_name,tracking_number,steadfast_consignment_id,steadfast_tracking_code,steadfast_status&order=created_at.desc"),
-    api("support_messages?select=id,customer_name,customer_phone,message,status,ai_reply,admin_reply,customer_image_url,admin_image_url,created_at&order=created_at.desc"),
+    api("support_messages?select=id,customer_name,customer_phone,message,status,ai_reply,admin_reply,customer_image_url,admin_image_url,created_at,replied_at&order=created_at.desc").then(rows => rows.sort((a, b) => new Date(b.replied_at || b.created_at || 0).getTime() - new Date(a.replied_at || a.created_at || 0).getTime())),
     api("store_products?select=id,name,description,price,compare_at_price,image_url,image_urls,category_id,stock_quantity,is_active,product_type,delivery_method,delivery_note,requires_player_id,store_categories(name)&order=created_at.desc"),
     canManageStore() ? api("store_landing_pages?select=id,title,slug,content,is_published,created_at&order=created_at.desc") : Promise.resolve([]),
     canManageStore() ? api("store_change_requests?select=id,action_type,payload,requested_by,requested_email,status,created_at&status=eq.pending&order=created_at.asc") : Promise.resolve([]),
