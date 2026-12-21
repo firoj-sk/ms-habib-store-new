@@ -123,7 +123,7 @@ export async function askCustomerChatAI(question, options = {}) {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "AI উত্তর পাওয়া যায়নি।");
-  return options.product ? result : (result.reply || "উত্তর পাওয়া যায়নি।");
+  return result?.reply ? result : (options.product ? result : { reply: "উত্তর পাওয়া যায়নি।", persisted: false });
 }
 export async function createNegotiatedOrder({ name, phone, address, digital_customer_info, product, agreed_price }) {
   if (!product?.dbId && !product?.id) throw new Error("পণ্য নির্বাচন করুন।");
