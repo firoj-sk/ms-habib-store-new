@@ -258,50 +258,5 @@ main{max-width:1240px;margin:auto;padding:30px 34px 70px}.hero{min-height:440px;
 .admin-menu-target{scroll-margin-top:20px}
 
 
-/* MS HABIB STORE — refreshed admin workspace */
-.subpage:has(.admin-dashboard){background:#f4f7f8!important;border:0!important;border-radius:18px!important;margin:14px auto 40px!important;padding:clamp(16px,3vw,34px)!important;max-width:1440px!important;color:#24343b!important;box-shadow:0 12px 40px #102b3510}
-.subpage:has(.admin-dashboard)>.back-link{color:#087f76!important;margin-bottom:14px!important}
-.subpage:has(.admin-dashboard)>.section-kicker{color:#078f83!important;font-weight:800;letter-spacing:.12em}
-.subpage:has(.admin-dashboard)>h1{color:#172c32!important;font-size:clamp(25px,3vw,34px)!important;margin:5px 0 18px!important}
-.admin-dashboard{margin-top:0!important;color:#25383d}
-.admin-topline{background:#fff!important;border:1px solid #e5ecec!important;border-radius:14px!important;padding:13px 15px!important;color:#52676b!important;box-shadow:0 3px 14px #173b4010!important}
-.admin-topline button{border:1px solid #dce8e6!important;background:#fff!important;color:#087f76!important;border-radius:9px!important;padding:9px 13px!important;font:600 12px 'Hind Siliguri',sans-serif!important}
-.admin-topline button:hover{background:#e9f6f3!important}
-.admin-quick-menu-trigger{font-size:25px!important;min-width:42px!important;height:40px!important}
-.admin-support-notice{background:#e9f7f4!important;border:1px solid #ccebe4!important;border-radius:13px!important;padding:12px 15px!important}
-.admin-support-open{color:#176c65!important}
-.admin-support-open span,.admin-notification-tools{color:#617a7c!important}
-.admin-notification-tools button{background:#087f76!important;color:#fff!important;border:0!important;border-radius:8px!important}
-.admin-stats{gap:13px!important;margin:0 0 22px!important}
-.admin-stats>div{background:#fff!important;border:1px solid #e5ecec!important;border-radius:14px!important;padding:18px!important;box-shadow:0 3px 14px #173b4009!important}
-.admin-stats b{font:800 27px 'Hind Siliguri',sans-serif!important;color:#087f76!important}
-.admin-stats span{color:#718286!important}
-.admin-dashboard h2{color:#20383d!important;font-size:19px!important;font-weight:700!important;margin:28px 0 13px!important}
-.admin-list{background:#fff!important;border:1px solid #e4ebeb!important;border-radius:13px!important;overflow:hidden!important;box-shadow:0 3px 14px #173b4008!important}
-.admin-list>div{padding:15px 17px!important;border-bottom:1px solid #edf1f1!important}
-.admin-list b{color:#263d41!important;font-size:13px!important}
-.admin-list span,.admin-list small{color:#738387!important}
-.admin-list strong{color:#087f76!important}
-.admin-dashboard .staff-management,.admin-dashboard .pixel-settings,.admin-dashboard .customer-lookup,.admin-dashboard .landing-ai-preview,.admin-dashboard .ad-video-result{background:#fff!important;border:1px solid #e4ebeb!important;border-radius:14px!important;padding:18px!important;color:#34494d!important;box-shadow:0 3px 14px #173b4008!important}
-.admin-dashboard label{color:#53696c!important}
-.admin-dashboard input:not([type=checkbox]):not([type=file]),.admin-dashboard select,.admin-dashboard textarea{background:#f8fbfb!important;border:1px solid #dce7e6!important;border-radius:9px!important;color:#263c40!important;padding:11px 12px!important;font:13px 'Hind Siliguri',sans-serif!important;max-width:100%}
-.admin-dashboard button[type=submit],.admin-dashboard .pixel-settings>button,.admin-dashboard .staff-management button,.admin-dashboard .admin-action-row button,.admin-dashboard .admin-list button{border:0!important;border-radius:9px!important;background:#087f76!important;color:#fff!important;padding:10px 15px!important;font:600 12px 'Hind Siliguri',sans-serif!important;cursor:pointer}
-.admin-dashboard button:disabled{opacity:.55;cursor:not-allowed}
-.admin-dashboard .form-status{color:#087f76!important}
-.admin-dashboard .product-upload-previews img,.admin-dashboard .chat-attachment{border-radius:10px!important}
-.admin-dashboard .customer-profile-stats>div{background:#edf7f5!important;border:1px solid #d8eeea!important;border-radius:10px!important}
-.admin-dashboard .customer-profile-stats b{color:#087f76!important}
-.admin-dashboard .courier-fields input{background:#f8fbfb!important;color:#263c40!important}
-.admin-dashboard .admin-status-select{border-radius:9px!important}
-.admin-dashboard .admin-quick-menu-trigger{background:#087f76!important;color:#fff!important;border:0!important}
-@media(max-width:760px){
- .subpage:has(.admin-dashboard){padding:14px 12px!important;margin:8px 8px 28px!important;border-radius:13px!important}
- .admin-topline{align-items:flex-start!important;flex-direction:column!important}
- .admin-topline-actions{width:100%;justify-content:flex-end!important}
- .admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .admin-dashboard .staff-management,.admin-dashboard .pixel-settings,.admin-dashboard .customer-lookup{padding:13px!important}
-}
-
-
 /* Admin section helper text */
 .admin-section-hint{margin:-8px 0 16px!important;color:#64748b;font-size:13px;line-height:1.6}.admin-menu-target{scroll-margin-top:22px}
