@@ -455,7 +455,7 @@ export default function App() {
   const handleInviteStaff = async (e) => { e.preventDefault(); setStaffStatus(""); try { const result = await inviteStoreStaff(staffEmail); setStaffStatus(result.message || "কর্মীর আমন্ত্রণ পাঠানো হয়েছে।"); setStaffEmail(""); setStaffList(await getStoreStaff()); } catch (err) { setStaffStatus(err.message || "কর্মী যোগ করা যায়নি।"); } };
   const handleStaffToggle = async (id, active) => { setStaffStatus(""); try { await setStoreStaffActive(id, active); setStaffList(await getStoreStaff()); setStaffStatus(active ? "কর্মীর অ্যাক্সেস চালু হয়েছে।" : "কর্মীর অ্যাক্সেস বন্ধ হয়েছে।"); } catch (err) { setStaffStatus(err.message || "অ্যাক্সেস পরিবর্তন করা যায়নি।"); } };
 
-  const normalizePhone = (value) => String(value || "").replace(/\\D/g, "").replace(/^880/, "0");
+  const normalizePhone = (value) => String(value || "").replace(/\D/g, "").replace(/^880/, "0");
   const searchedCustomerPhone = normalizePhone(customerLookupPhone);
   const customerOrders = searchedCustomerPhone.length >= 6
     ? adminData.orders.filter(order => normalizePhone(order.customer_phone) === searchedCustomerPhone)
