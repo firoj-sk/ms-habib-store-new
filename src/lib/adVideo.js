@@ -1,70 +1,108 @@
-export async function createProductAdVideo({ image, title, description, regularPrice, offerPrice, duration = 10, script = "", onProgress }) {
+export async function createProductAdVideo({ image, title, description, regularPrice, offerPrice, duration = 10, script = "", voiceBlob, onProgress }) {
   if (!image) throw new Error("পণ্যের ছবি নির্বাচন করুন।");
+  if (!voiceBlob) throw new Error("আগে AI বাংলা ভয়েস তৈরি করুন।");
   if (!("MediaRecorder" in window)) throw new Error("এই ব্রাউজারে ভিডিও তৈরি সমর্থিত নয়। Chrome দিয়ে চেষ্টা করুন।");
+
   const canvas = document.createElement("canvas");
   canvas.width = 720; canvas.height = 1280;
   const ctx = canvas.getContext("2d");
   const photo = await loadImage(image);
   const stream = canvas.captureStream(30);
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) throw new Error("এই ব্রাউজারে অডিও মিক্সিং সমর্থিত নয়। Chrome দিয়ে চেষ্টা করুন।");
+
   let audioContext;
   let audioStream;
+  let voiceSource;
   try {
-    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    audioContext = new AudioContextClass();
+    await audioContext.resume();
+    const voiceBuffer = await audioContext.decodeAudioData(await voiceBlob.arrayBuffer());
     const destination = audioContext.createMediaStreamDestination();
-    const master = audioContext.createGain();
-    master.gain.value = 0.055;
-    master.connect(destination);
+    const compressor = audioContext.createDynamicsCompressor();
+    compressor.threshold.value = -18;
+    compressor.knee.value = 16;
+    compressor.ratio.value = 3;
+    compressor.attack.value = 0.006;
+    compressor.release.value = 0.22;
+    compressor.connect(destination);
+
+    const musicGain = audioContext.createGain();
+    musicGain.gain.value = 0.045;
+    musicGain.connect(compressor);
     const notes = [261.63,329.63,392,329.63,293.66,349.23,440,349.23];
-    const start = audioContext.currentTime + 0.05;
-    for (let t=0, i=0; t<duration; t+=0.32, i++) {
+    const totalSeconds = Math.max(Number(duration) || 10, Math.min(voiceBuffer.duration + 0.55, 18));
+    const start = audioContext.currentTime + 0.18;
+
+    for (let t=0, i=0; t<totalSeconds; t+=0.32, i++) {
       const osc = audioContext.createOscillator();
       const gain = audioContext.createGain();
-      osc.type = "sine"; osc.frequency.value = notes[i % notes.length];
+      osc.type = "sine";
+      osc.frequency.value = notes[i % notes.length];
       gain.gain.setValueAtTime(0.0001, start+t);
-      gain.gain.exponentialRampToValueAtTime(0.7, start+t+0.025);
+      gain.gain.exponentialRampToValueAtTime(0.42, start+t+0.025);
       gain.gain.exponentialRampToValueAtTime(0.0001, start+t+0.28);
-      osc.connect(gain); gain.connect(master);
-      osc.start(start+t); osc.stop(start+t+0.3);
+      osc.connect(gain);
+      gain.connect(musicGain);
+      osc.start(start+t);
+      osc.stop(start+t+0.3);
     }
+
+    const voiceGain = audioContext.createGain();
+    voiceGain.gain.value = 1.0;
+    voiceGain.connect(compressor);
+    voiceSource = audioContext.createBufferSource();
+    voiceSource.buffer = voiceBuffer;
+    voiceSource.connect(voiceGain);
     audioStream = destination.stream;
     audioStream.getAudioTracks().forEach(track => stream.addTrack(track));
-  } catch (error) { /* Video remains available without generated music if Web Audio is blocked. */ }
-  const mimeType = ["video/mp4;codecs=h264,aac","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(type => MediaRecorder.isTypeSupported(type)) || "";
-  const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-  const chunks = [];
-  recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
-  const finished = new Promise((resolve, reject) => {
-    recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || "video/webm" }));
-    recorder.onerror = () => reject(new Error("ভিডিও রেকর্ড করা যায়নি।"));
-  });
-  const startedAt = performance.now();
-  const totalMs = duration * 1000;
-  const price = Number(offerPrice || regularPrice || 0);
-  const oldPrice = Number(regularPrice || 0);
-  recorder.start(250);
-  await new Promise(resolve => {
-    const frame = now => {
-      const elapsed = Math.min(now - startedAt, totalMs);
-      const progress = elapsed / totalMs;
-      drawFrame(ctx, photo, { title, description, price, oldPrice, progress, elapsed, script });
-      onProgress?.(Math.round(progress * 100));
-      if (elapsed < totalMs) requestAnimationFrame(frame);
-      else { setTimeout(() => { recorder.stop(); resolve(); }, 180); }
-    };
-    requestAnimationFrame(frame);
-  });
-  const blob = await finished;
-  stream.getTracks().forEach(track => track.stop());
-  audioStream?.getTracks().forEach(track => track.stop());
-  await audioContext?.close().catch(() => {});
-  return { blob, extension: blob.type.includes("mp4") ? "mp4" : "webm", mimeType: blob.type };
+
+    const mimeType = ["video/mp4;codecs=h264,aac","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(type => MediaRecorder.isTypeSupported(type)) || "";
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const chunks = [];
+    recorder.ondataavailable = event => { if (event.data?.size) chunks.push(event.data); };
+    const finished = new Promise((resolve, reject) => {
+      recorder.onstop = () => resolve(new Blob(chunks, { type: recorder.mimeType || "video/webm" }));
+      recorder.onerror = () => reject(new Error("ভিডিও রেকর্ড করা যায়নি।"));
+    });
+
+    const totalMs = totalSeconds * 1000;
+    const price = Number(offerPrice || regularPrice || 0);
+    const oldPrice = Number(regularPrice || 0);
+    const startedAt = performance.now();
+    recorder.start(250);
+    voiceSource.start(start);
+    await new Promise(resolve => {
+      const frame = now => {
+        const elapsed = Math.min(now - startedAt, totalMs);
+        const progress = elapsed / totalMs;
+        drawFrame(ctx, photo, { title, description, price, oldPrice, progress, elapsed, script });
+        onProgress?.(Math.round(progress * 100));
+        if (elapsed < totalMs) requestAnimationFrame(frame);
+        else { setTimeout(() => { recorder.stop(); resolve(); }, 220); }
+      };
+      requestAnimationFrame(frame);
+    });
+
+    const blob = await finished;
+    stream.getTracks().forEach(track => track.stop());
+    audioStream.getTracks().forEach(track => track.stop());
+    await audioContext.close().catch(() => {});
+    return { blob, extension: blob.type.includes("mp4") ? "mp4" : "webm", mimeType: blob.type };
+  } catch (error) {
+    stream.getTracks().forEach(track => track.stop());
+    audioStream?.getTracks().forEach(track => track.stop());
+    await audioContext?.close().catch(() => {});
+    throw new Error(error instanceof Error ? error.message : "বাংলা ভয়েস ভিডিওতে যুক্ত করা যায়নি।");
+  }
 }
 function loadImage(source) {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("পণ্যের ছবিটি পড়া যায়নি।"));
-    image.src = URL.createObjectURL(source);
+    const url = URL.createObjectURL(source);
+    image.onload = () => { URL.revokeObjectURL(url); resolve(image); };
+    image.onerror = () => { URL.revokeObjectURL(url); reject(new Error("পণ্যের ছবিটি পড়া যায়নি।")); };
+    image.src = url;
   });
 }
 function drawFrame(ctx, image, data) {
