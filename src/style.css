@@ -301,3 +301,26 @@ main{max-width:1240px;margin:auto;padding:30px 34px 70px}.hero{min-height:440px;
 .product-direct-order>button:disabled{opacity:.6;cursor:wait}
 .product-question-button{width:100%;margin-top:12px;border:1px solid #c4a15d88;background:transparent;color:#e0bd70;border-radius:5px;padding:12px;font:600 13px 'Hind Siliguri',sans-serif;cursor:pointer}
 @media(max-width:700px){.product-detail-backdrop{align-items:flex-start;padding:8px}.product-detail-modal{grid-template-columns:1fr;gap:14px;padding:14px;margin:auto;max-height:96vh;border-radius:9px}.product-detail-gallery{min-height:230px;padding:10px}.product-detail-main-image{height:clamp(210px,58vw,330px)}.product-detail-content{padding:4px}.product-detail-content h2{font-size:24px;margin-top:8px}.product-direct-order{padding:12px;margin-top:14px}.product-detail-close{right:8px;top:8px}}
+
+
+/* Live special-offer carousel */
+.special-offer-strip{max-width:1172px;margin:30px auto 44px;padding:0 22px;color:#f7f2e8}
+.special-offer-heading{display:flex;align-items:center;gap:15px;margin-bottom:14px}
+.special-offer-live{display:inline-flex;align-items:center;gap:7px;border:1px solid #bd984c;border-radius:30px;padding:7px 11px;color:#e4c477;font-size:10px;font-weight:800;letter-spacing:.09em}
+.special-offer-live i{width:7px;height:7px;border-radius:50%;background:#ed554d;box-shadow:0 0 0 4px #ed554d25;animation:offerPulse 1.3s infinite}
+.special-offer-heading h2{font-size:22px;margin:0;color:#f8f3e9}.special-offer-heading p{font-size:12px;color:#aaa398;margin:2px 0 0}
+.special-offer-count{margin-left:auto;color:#c7a75d;font-size:12px;font-variant-numeric:tabular-nums}
+.special-offer-slide{position:relative;width:100%;min-height:190px;display:flex;align-items:stretch;text-align:left;gap:22px;padding:15px;border:1px solid #c6a45a55;border-radius:18px;background:linear-gradient(115deg,#1b2430,#111823 62%,#292316);color:inherit;cursor:pointer;overflow:hidden;transition:border-color .2s,transform .2s}
+.special-offer-slide:hover{border-color:#d7b967;transform:translateY(-2px)}
+.special-offer-media{position:relative;flex:0 0 230px;height:160px;display:grid;place-items:center;background:#ffffff0b;border-radius:12px;overflow:hidden}
+.special-offer-media img{width:100%;height:100%;object-fit:contain;padding:8px}.special-offer-media>span{font-size:54px}
+.special-offer-media>b{position:absolute;left:9px;top:9px;background:#bd984c;color:#15120c;border-radius:6px;padding:5px 9px;font-size:11px}
+.special-offer-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;min-width:0}
+.special-offer-copy>small{color:#d7b967;font-size:10px;letter-spacing:.12em;font-weight:800}
+.special-offer-copy>strong{font-size:clamp(18px,2.4vw,27px);line-height:1.35;color:#fff;max-width:650px}
+.special-offer-prices{display:flex;align-items:center;gap:12px}.special-offer-prices b{font-size:22px;color:#e5c16d}.special-offer-prices del{font-size:14px;color:#a7a19a}
+.special-offer-copy>em{font-style:normal;color:#e8d6a8;font-size:12px;margin-top:3px}
+.special-offer-play{margin-left:auto;align-self:center;display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:50%;border:1px solid #c6a45a;color:#e8c66f;font-size:22px}
+.special-offer-dots{display:flex;justify-content:center;gap:7px;padding-top:12px}.special-offer-dots button{width:7px;height:7px;padding:0;border:0;border-radius:9px;background:#777;cursor:pointer}.special-offer-dots button.active{width:22px;background:#c5a45e}
+@keyframes offerPulse{50%{opacity:.45;box-shadow:0 0 0 7px #ed554d12}}
+@media(max-width:650px){.special-offer-strip{padding:0 15px;margin:24px auto 32px}.special-offer-heading{gap:9px}.special-offer-heading h2{font-size:18px}.special-offer-heading p{font-size:10px}.special-offer-live{font-size:9px;padding:6px 8px}.special-offer-slide{min-height:140px;gap:12px;padding:10px}.special-offer-media{flex-basis:116px;height:128px}.special-offer-media>b{font-size:9px;padding:4px 6px}.special-offer-copy{gap:6px}.special-offer-copy>strong{font-size:16px}.special-offer-prices b{font-size:17px}.special-offer-prices del{font-size:11px}.special-offer-copy>em{font-size:10px}.special-offer-play{flex-basis:30px;height:30px;font-size:17px}.special-offer-count{font-size:10px}}
