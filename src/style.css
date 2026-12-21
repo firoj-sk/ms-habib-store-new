@@ -336,3 +336,14 @@ main{max-width:1240px;margin:auto;padding:30px 34px 70px}.hero{min-height:440px;
 .category-brand.netflix{color:#e50914;background:#fff1f1}
 .category-brand.youtube{color:#fff;background:#e62117;font-size:12px;border-radius:7px}
 @media(max-width:760px){.category-pill{gap:6px}.category-icon{width:23px;height:23px;flex-basis:23px;font-size:15px}.category-brand{font-size:15px}.category-brand.youtube{font-size:11px}}
+
+/* Search sidebar beside the product cards */
+.catalog-products-layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:22px;align-items:start;margin-top:22px}
+.catalog-search-sidebar{position:sticky;top:18px;display:flex;flex-direction:column;gap:12px;padding:17px 14px;background:#111923;border:1px solid #c4a15d55;border-radius:8px}
+.catalog-search-title{font-size:14px;font-weight:700;color:#e6c477}
+.catalog-search-sidebar .search-box{width:100%;height:44px}
+.catalog-search-sidebar .results-note{font-size:11px;line-height:1.6}
+.catalog-products-main{min-width:0}
+.catalog-products-main .product-grid{margin-top:0}
+@media(max-width:760px){.catalog-products-layout{grid-template-columns:1fr;gap:13px;margin-top:16px}.catalog-search-sidebar{position:static;padding:12px;gap:8px}.catalog-search-title{font-size:13px}.catalog-search-sidebar .search-box{width:100%;height:42px}.catalog-search-sidebar .results-note{font-size:10px}.catalog-products-main .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:420px){.catalog-products-main .product-grid{grid-template-columns:1fr}}
