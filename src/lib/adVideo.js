@@ -31,7 +31,9 @@ export async function createProductAdVideo({ image, title, description, regularP
     musicGain.gain.value = 0.045;
     musicGain.connect(compressor);
     const notes = [261.63,329.63,392,329.63,293.66,349.23,440,349.23];
-    const totalSeconds = Math.max(Number(duration) || 10, Math.min(voiceBuffer.duration + 0.55, 18));
+    const requestedSeconds = Math.max(1, Number(duration) || 10);
+    // Never truncate narration: the video runs at least as long as the complete generated voice.
+    const totalSeconds = Math.max(requestedSeconds, voiceBuffer.duration + 0.9);
     const start = audioContext.currentTime + 0.18;
 
     for (let t=0, i=0; t<totalSeconds; t+=0.32, i++) {
