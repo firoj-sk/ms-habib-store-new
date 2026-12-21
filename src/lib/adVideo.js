@@ -1,12 +1,13 @@
-export async function createProductAdVideo({ image, title, description, regularPrice, offerPrice, duration = 10, script = "", voiceBlob, onProgress }) {
-  if (!image) throw new Error("পণ্যের ছবি নির্বাচন করুন।");
+export async function createProductAdVideo({ image, images, title, description, regularPrice, offerPrice, duration = 10, script = "", voiceBlob, onProgress }) {
+  const imageFiles = Array.isArray(images) && images.length ? images : (image ? [image] : []);
+  if (!imageFiles.length) throw new Error("পণ্যের ছবি নির্বাচন করুন।");
   if (!voiceBlob) throw new Error("আগে AI বাংলা ভয়েস তৈরি করুন।");
   if (!("MediaRecorder" in window)) throw new Error("এই ব্রাউজারে ভিডিও তৈরি সমর্থিত নয়। Chrome দিয়ে চেষ্টা করুন।");
 
   const canvas = document.createElement("canvas");
   canvas.width = 720; canvas.height = 1280;
   const ctx = canvas.getContext("2d");
-  const photo = await loadImage(image);
+  const photos = await Promise.all(imageFiles.map(loadImage));
   const stream = canvas.captureStream(30);
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) throw new Error("এই ব্রাউজারে অডিও মিক্সিং সমর্থিত নয়। Chrome দিয়ে চেষ্টা করুন।");
@@ -33,7 +34,7 @@ export async function createProductAdVideo({ image, title, description, regularP
     const notes = [261.63,329.63,392,329.63,293.66,349.23,440,349.23];
     const requestedSeconds = Math.max(1, Number(duration) || 10);
     // Never truncate narration: the video runs at least as long as the complete generated voice.
-    const totalSeconds = Math.max(requestedSeconds, voiceBuffer.duration + 0.9);
+    const totalSeconds = Math.max(requestedSeconds, voiceBuffer.duration);
     const start = audioContext.currentTime + 0.18;
 
     for (let t=0, i=0; t<totalSeconds; t+=0.32, i++) {
@@ -78,7 +79,8 @@ export async function createProductAdVideo({ image, title, description, regularP
       const frame = now => {
         const elapsed = Math.min(now - startedAt, totalMs);
         const progress = elapsed / totalMs;
-        drawFrame(ctx, photo, { title, description, price, oldPrice, progress, elapsed, script });
+        const photoIndex = Math.min(photos.length - 1, Math.floor((elapsed / 1000) / Math.max(2, totalSeconds / photos.length)));
+        drawFrame(ctx, photos[photoIndex], { title, description, price, oldPrice, progress, elapsed, script });
         onProgress?.(Math.round(progress * 100));
         if (elapsed < totalMs) requestAnimationFrame(frame);
         else { setTimeout(() => { recorder.stop(); resolve(); }, 220); }
