@@ -371,9 +371,26 @@ export default function App() {
  setBargainBusy(true); setSupportStatus("");
  const question = message.trim();
  try {
-  const ai = await askCustomerChatAI(question, { product, history: bargainHistory });
   const previousPrice = bargainOffer?.product?.id === product.id ? Number(bargainOffer.price) : currentPrice;
-  const safePrice = Math.max(Math.max(0, currentPrice - 50), previousPrice - 10);
+  const ai = await askCustomerChatAI(question, { product, history: bargainHistory, previous_offer_price:previousPrice });
+  if (ai.special_offer) {
+   setBargainOffer(null);
+   setBargainHistory(rows => [...rows, { role:"user", text:question }, { role:"assistant", text:ai.reply }]);
+   setCustomerAiReplies(rows => [...rows, { id:crypto.randomUUID(), answer:ai.reply }]);
+   setMessage("");
+   setSupportStatus(ai.reply);
+   return;
+  }
+  if (ai.limit_reached) {
+   setBargainHistory(rows => [...rows, { role:"user", text:question }, { role:"assistant", text:ai.reply }]);
+   setCustomerAiReplies(rows => [...rows, { id:crypto.randomUUID(), answer:ai.reply }]);
+   setMessage("");
+   setSupportStatus(ai.reply);
+   return;
+  }
+  const safePrice = Number.isFinite(Number(ai.offered_price))
+   ? Math.max(Math.max(0, currentPrice - 50), Math.min(currentPrice, Number(ai.offered_price)))
+   : Math.max(Math.max(0, currentPrice - 50), previousPrice - 10);
   setBargainHistory(rows => [...rows, { role:"user", text:question }, { role:"assistant", text:ai.reply }]);
   setBargainOffer({ product, price:safePrice });
   setCustomerAiReplies(rows => [...rows, { id:crypto.randomUUID(), answer:ai.reply }]);
