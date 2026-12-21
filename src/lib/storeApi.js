@@ -209,6 +209,7 @@ export async function createStoreProduct(product) {
       description: (product.description || "").trim(),
       category_id: product.category_id,
       price: Number(product.price),
+      compare_at_price: product.compare_at_price ? Number(product.compare_at_price) : null,
       stock_quantity: Number(product.stock_quantity || 0),
       image_url: product.image_url.trim() || (product.image_urls?.[0] || null),
       image_urls: Array.isArray(product.image_urls) ? product.image_urls.slice(0, 8) : [],
