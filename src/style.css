@@ -60,3 +60,20 @@ main{max-width:1240px;margin:auto;padding:30px 34px 70px}.hero{min-height:440px;
 @media(max-width:520px){.courier-fields{grid-template-columns:1fr}}
 
 .chat-image-picker{display:inline-flex;align-items:center;gap:8px;border:1px solid #c4a15d66;color:#d9bd7d;padding:9px 12px;border-radius:4px;cursor:pointer;font-size:12px}.chat-image-picker input{max-width:170px;color:#c9cdd0;font:11px 'Hind Siliguri',sans-serif}.chat-attachment{display:block;max-width:min(260px,100%);max-height:240px;object-fit:contain;border:1px solid #ffffff24;border-radius:8px;margin:9px 0}.support-form-stack .chat-image-picker{width:100%;justify-content:center}.support-form-stack .chat-image-picker input{max-width:100%}
+
+/* AI-generated product landing pages */
+.landing-ai-builder{display:grid;gap:12px;max-width:760px;padding:18px;margin:14px 0 24px;border:1px solid #c4a15d55;background:linear-gradient(135deg,#172331,#101720)}
+.landing-ai-builder p{margin:0;color:#aeb7b4;font-size:12px;line-height:1.8}
+.landing-ai-builder label{display:grid;gap:7px;color:#e6d5aa;font-size:12px}
+.landing-ai-builder select,.landing-ai-builder textarea{width:100%;background:#0b1019;border:1px solid #ffffff25;color:#f5f1e8;padding:11px;font:12px 'Hind Siliguri',sans-serif;border-radius:4px}
+.landing-ai-builder button{justify-self:start;border:0;background:linear-gradient(135deg,#dfc27d,#b68b3d);color:#17140e;padding:11px 17px;font:700 12px 'Hind Siliguri',sans-serif;cursor:pointer}
+.landing-ai-builder button:disabled{opacity:.55;cursor:wait}
+.landing-ai-preview{max-width:760px;margin:12px 0;padding:22px;border:1px solid #c4a15d66;background:radial-gradient(circle at 90% 10%,#28413a,#111923 58%);color:#f4f0e7}
+.landing-ai-kicker{display:inline-block;color:#182017;background:#d7bd77;padding:5px 10px;font-size:11px;font-weight:700;border-radius:20px}
+.landing-ai-preview h3{font-size:23px;margin:15px 0 5px}.landing-ai-preview h4{font-size:15px;color:#d9bd7d;margin:0 0 10px}
+.landing-ai-preview p,.landing-campaign-description{color:#c2cbc7;line-height:1.9;white-space:pre-line}
+.landing-ai-preview li{margin:8px 0;color:#e8e5dc}.landing-ai-preview small{display:block;margin-top:15px;color:#d8b86f}
+.landing-campaign{max-width:850px;margin:18px auto;padding:clamp(22px,5vw,54px);border:1px solid #c4a15d66;background:radial-gradient(circle at 85% 8%,#29433b,#111923 55%);box-shadow:0 20px 60px #0004}
+.landing-campaign h1{font-size:clamp(30px,6vw,48px);line-height:1.25;margin:20px 0 10px}.landing-campaign h2{color:#d9bd7d;font-size:clamp(17px,3vw,23px);margin:0 0 18px}
+.landing-campaign-description{font-size:15px;max-width:720px}.landing-benefits{list-style:none;padding:0;margin:25px 0;display:grid;gap:12px}.landing-benefits li{display:flex;gap:12px;align-items:flex-start;color:#f1eee6}.landing-benefits li span{color:#d8b86f;font-weight:700}
+@media(max-width:760px){.landing-ai-builder{padding:14px}.landing-ai-preview{padding:16px}.landing-ai-preview h3{font-size:20px}.landing-campaign{margin:10px 0;padding:22px 17px}.landing-campaign-description{font-size:13px}}
