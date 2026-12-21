@@ -10,7 +10,10 @@ const canManageStore = () => isStoreOwner() || isStoreModerator();
 const canPerformStaffTask = () => isStoreOwner() || isStoreStaff() || isStoreModerator();
 async function queueChange(action_type, payload) {
   if (canManageStore()) return false;
-  if (isStoreStaff() && ["product_create", "order_status", "support_reply"].includes(action_type)) return false;
+  if (isStoreStaff()) {
+    if (["product_create", "order_status", "support_reply"].includes(action_type)) return false;
+    throw new Error("Worker এই কাজটি করতে পারবেন না।");
+  }
   const user = currentAdmin();
   if (!user) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
   await api("store_change_requests", { method: "POST", body: [{ action_type, payload, requested_by: user.id, requested_email: user.email, status: "pending" }], prefer: "return=minimal" });
