@@ -117,6 +117,7 @@ export async function askCustomerChatAI(question, options = {}) {
     headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({
       question, product: options.product || null, history: options.history || [],
+      previous_offer_price: options.previous_offer_price ?? null,
       message_id: options.message_id || null, chat_token: options.chat_token || null,
       customer_phone: options.customer_phone || null
     }),
