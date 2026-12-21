@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { currentAdmin, signInAdmin, signOutAdmin, getAdminDashboard, sendCustomerMessage, getStoreCatalog, createCustomerOrder, updateOrderStatus, replyToSupportMessage, uploadSupportChatImage, getCustomerChatMessages, getTrackingSettings, saveTrackingSettings, createStoreProduct, createLandingPage, getPublishedLandingPages, getPublishedLandingPage, updateCourierDetails, bookSteadfastOrder, reviewStoreChangeRequest, isOwnerAccount, isStaffAccount, getStoreStaff, inviteStoreStaff, setStoreStaffActive, uploadStoreProductImage, askAdminAI } from "./lib/storeApi.js";
+import { currentAdmin, signInAdmin, signOutAdmin, getAdminDashboard, getAdminSupportMessages, sendCustomerMessage, getStoreCatalog, createCustomerOrder, updateOrderStatus, replyToSupportMessage, uploadSupportChatImage, getCustomerChatMessages, getTrackingSettings, saveTrackingSettings, createStoreProduct, createLandingPage, getPublishedLandingPages, getPublishedLandingPage, updateCourierDetails, bookSteadfastOrder, reviewStoreChangeRequest, isOwnerAccount, isStaffAccount, getStoreStaff, inviteStoreStaff, setStoreStaffActive, uploadStoreProductImage, askAdminAI } from "./lib/storeApi.js";
 import { installTrackingPixels } from "./lib/pixels.js";
 const T = {
   tagline: '\u0986\u09aa\u09a8\u09be\u09b0 \u09ac\u09bf\u09b6\u09cd\u09ac\u09b8\u09cd\u09a4 \u0985\u09a8\u09b2\u09be\u0987\u09a8 \u09b6\u09aa\u09bf\u0982 \u0997\u09a8\u09cd\u09a4\u09ac\u09cd\u09af',
@@ -147,9 +147,16 @@ export default function App() {
   useEffect(() => {
     if (panel !== "admin" || !adminUser) return;
     let active = true;
-    const refreshAdminChat = () => getAdminDashboard().then(data => { if (active) setAdminData(data); }).catch(() => {});
-    const timer = window.setInterval(refreshAdminChat, 7000);
-    return () => { active = false; window.clearInterval(timer); };
+    let timer;
+    const refreshAdminChat = async () => {
+      try {
+        const rows = await getAdminSupportMessages();
+        if (active) setAdminData(current => ({ ...current, messages: rows }));
+      } catch {}
+      if (active) timer = window.setTimeout(refreshAdminChat, 7000);
+    };
+    refreshAdminChat();
+    return () => { active = false; window.clearTimeout(timer); };
   }, [panel, adminUser]);
 
   useEffect(() => {
