@@ -258,6 +258,53 @@ export default function App() {
     return () => { active = false; window.clearTimeout(timer); };
   }, [panel, adminUser]);
 
+  // Keep the admin workspace data fresh without reloading the page.
+  useEffect(() => {
+    if (panel !== "admin" || !adminUser) return;
+    let active = true;
+    let dashboardTimer;
+    let catalogTimer;
+    let dashboardBusy = false;
+    let catalogBusy = false;
+    const refreshDashboard = async () => {
+      if (dashboardBusy) return;
+      dashboardBusy = true;
+      try {
+        const fresh = await getAdminDashboard();
+        if (active) setAdminData(fresh);
+      } catch (error) {
+        console.warn("Admin background refresh failed", error);
+      } finally {
+        dashboardBusy = false;
+        if (active) dashboardTimer = window.setTimeout(refreshDashboard, 15000);
+      }
+    };
+    const refreshCatalog = async () => {
+      if (catalogBusy) return;
+      catalogBusy = true;
+      try {
+        const { products: rows } = await getStoreCatalog();
+        if (active && Array.isArray(rows)) {
+          const tones = ["lavender", "sand", "rose", "blue", "green", "ice"];
+          setCatalogProducts(rows.map((p, i) => ({ id:p.id, dbId:p.id, name:p.name, description:p.description, category:({"home-living":"home", agriculture:"agri", "fish-food":"food"}[p.store_categories?.slug] || p.store_categories?.slug || "all"), product_type:p.product_type || "physical", price:Number(p.price), old:Number(p.compare_at_price || 0) > Number(p.price) ? Number(p.compare_at_price) : 0, tag:p.product_type === "digital" ? "ডিজিটাল" : "পণ্য", art:"🛍️", tone:tones[i % tones.length], image_url:p.image_url, image_urls:Array.isArray(p.image_urls) ? p.image_urls : (p.image_url ? [p.image_url] : []) })));
+          setCatalogLive(true);
+        }
+      } catch (error) {
+        console.warn("Product background refresh failed", error);
+      } finally {
+        catalogBusy = false;
+        if (active) catalogTimer = window.setTimeout(refreshCatalog, 30000);
+      }
+    };
+    refreshDashboard();
+    refreshCatalog();
+    return () => {
+      active = false;
+      window.clearTimeout(dashboardTimer);
+      window.clearTimeout(catalogTimer);
+    };
+  }, [panel, adminUser]);
+
   useEffect(() => {
     getStoreCatalog().then(({ products: rows }) => {
       if (rows?.length) {
