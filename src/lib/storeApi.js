@@ -316,6 +316,26 @@ export async function inviteStoreStaff(email) { return staffManagement("invite",
 export async function setStoreStaffActive(user_id, active) { return staffManagement(active ? "enable" : "disable", { user_id }); }
 
 
+export async function generateAdVoice(script) {
+  if (!isStoreOwner()) throw new Error("শুধু Store Owner বিজ্ঞাপনের AI ভয়েস তৈরি করতে পারবেন।");
+  const text = String(script || "").trim();
+  if (!text) throw new Error("আগে বিজ্ঞাপনের বাংলা স্ক্রিপ্ট তৈরি করুন।");
+  if (text.length > 1800) throw new Error("ভয়েস স্ক্রিপ্টটি বেশি বড়। সংক্ষিপ্ত করুন।");
+  const token = await getAccessToken();
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/generate-ad-voice`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ script: text }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "বাংলা AI ভয়েস তৈরি করা যায়নি।");
+  if (!result.audioBase64) throw new Error("AI ভয়েস ফাইল পাওয়া যায়নি।");
+  const binary = atob(result.audioBase64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: result.mimeType || "audio/wav" });
+}
+
 export async function askAdminAI(question, dashboardContext, mode = "text") {
   if (!isStoreOwner()) throw new Error("শুধু Store Owner AI সহকারী ব্যবহার করতে পারবেন।");
   const token = await getAccessToken();
