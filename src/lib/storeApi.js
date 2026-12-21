@@ -1,3 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
 const SUPABASE_URL = "https://dioylmjixpphitiskuob.supabase.co";
 const SUPABASE_KEY = "sb_publishable_6rHOh7KuWdc383kC44jtCA_wqDA5LfD";
 const SESSION_KEY = "mshabib_admin_session";
@@ -161,6 +162,24 @@ export async function createCustomerOrder({ name, phone, address, digital_custom
     },
   });
   return rows;
+}
+
+export async function subscribeAdminSupportMessages(onInsert) {
+  if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
+  const token = await getAccessToken();
+  const realtimeClient = createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: "Bearer " + token } },
+  });
+  realtimeClient.realtime.setAuth(token);
+  const channel = realtimeClient
+    .channel("admin-support-inbox-" + currentAdmin().id)
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "support_messages" }, payload => onInsert?.(payload.new))
+    .subscribe();
+  return () => {
+    realtimeClient.removeChannel(channel);
+    realtimeClient.removeAllChannels();
+  };
 }
 
 export async function getAdminSupportMessages() {
