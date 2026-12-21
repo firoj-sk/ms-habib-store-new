@@ -4,10 +4,12 @@ const SUPABASE_KEY = "sb_publishable_6rHOh7KuWdc383kC44jtCA_wqDA5LfD";
 const SESSION_KEY = "mshabib_admin_session";
 const STORE_OWNER_ID = "6dcd255d-7e51-426f-ac54-337ff27d5aa5";
 const isStoreOwner = () => currentAdmin()?.id === STORE_OWNER_ID;
-const isStoreStaff = () => currentAdmin()?.app_metadata?.store_role === "staff" && !isStoreOwner();
-const canPerformStaffTask = () => isStoreOwner() || isStoreStaff();
+const isStoreModerator = () => currentAdmin()?.app_metadata?.store_role === "moderator" && !isStoreOwner();
+const isStoreStaff = () => ["worker", "staff"].includes(currentAdmin()?.app_metadata?.store_role) && !isStoreOwner();
+const canManageStore = () => isStoreOwner() || isStoreModerator();
+const canPerformStaffTask = () => isStoreOwner() || isStoreStaff() || isStoreModerator();
 async function queueChange(action_type, payload) {
-  if (isStoreOwner()) return false;
+  if (canManageStore()) return false;
   if (isStoreStaff() && ["product_create", "order_status", "support_reply"].includes(action_type)) return false;
   const user = currentAdmin();
   if (!user) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
@@ -235,7 +237,7 @@ export async function saveTrackingSettings(settings) {
 export async function uploadStoreProductImage(file) {
   if (!file || !file.type?.startsWith("image/")) throw new Error("একটি ছবি নির্বাচন করুন।");
   if (file.size > 5 * 1024 * 1024) throw new Error("ছবির সাইজ ৫ MB-এর মধ্যে হতে হবে।");
-  if (!isStoreOwner() && !isStoreStaff()) throw new Error("শুধু Owner বা অনুমোদিত Staff ছবি আপলোড করতে পারবেন।");
+  if (!canPerformStaffTask()) throw new Error("শুধু অনুমোদিত অ্যাডমিন/কর্মী ছবি আপলোড করতে পারবেন।");
   const token = await getAccessToken();
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
   const path = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
@@ -270,7 +272,7 @@ export async function updateStoreProduct(productId, product) {
   });
 }
 export async function deleteStoreProduct(productId) {
-  if (!isStoreOwner()) throw new Error("শুধু Owner পণ্য মুছতে পারবেন।");
+  if (!canManageStore()) throw new Error("শুধু Owner বা Moderator পণ্য মুছতে পারবেন।");
   if (await queueChange("product_delete", { productId })) return { pending: true };
   await api("store_products?id=eq." + encodeURIComponent(productId), { method: "PATCH", body: { is_active: false }, prefer: "return=minimal" });
 }
@@ -298,7 +300,7 @@ export async function createStoreProduct(product) {
 }
 
 export async function updateLandingPage(pageId, { title, slug, content, is_published }) {
-  if (!isStoreOwner()) throw new Error("শুধু Owner ল্যান্ডিং পেজ সম্পাদনা করতে পারবেন।");
+  if (!canManageStore()) throw new Error("শুধু Owner বা Moderator ল্যান্ডিং পেজ সম্পাদনা করতে পারবেন।");
   if (await queueChange("landing_page_update", { pageId, title, slug, content, is_published })) return { pending: true };
   await api("store_landing_pages?id=eq." + encodeURIComponent(pageId), { method: "PATCH", body: {
     title: title.trim(), slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
@@ -307,7 +309,7 @@ export async function updateLandingPage(pageId, { title, slug, content, is_publi
   }, prefer: "return=minimal" });
 }
 export async function deleteLandingPage(pageId) {
-  if (!isStoreOwner()) throw new Error("শুধু Owner ল্যান্ডিং পেজ মুছতে পারবেন।");
+  if (!canManageStore()) throw new Error("শুধু Owner বা Moderator ল্যান্ডিং পেজ মুছতে পারবেন।");
   if (await queueChange("landing_page_delete", { pageId })) return { pending: true };
   await api("store_landing_pages?id=eq." + encodeURIComponent(pageId), { method: "DELETE", prefer: "return=minimal" });
 }
@@ -378,6 +380,8 @@ export async function reviewStoreChangeRequest(requestId, decision) {
 
 
 export const isOwnerAccount = () => isStoreOwner();
+export const isModeratorAccount = () => isStoreModerator();
+export const canManageStoreAccount = () => canManageStore();
 export const isStaffAccount = () => isStoreStaff();
 
 async function staffManagement(action, extra = {}) {
@@ -398,7 +402,7 @@ export async function setStoreStaffActive(user_id, active) { return staffManagem
 
 
 export async function generateAdVoice(script) {
-  if (!isStoreOwner()) throw new Error("শুধু Store Owner বিজ্ঞাপনের AI ভয়েস তৈরি করতে পারবেন।");
+  if (!canManageStore()) throw new Error("শুধু Owner বা Moderator AI বিজ্ঞাপনের ভয়েস তৈরি করতে পারবেন।");
   const text = String(script || "").trim();
   if (!text) throw new Error("আগে বিজ্ঞাপনের বাংলা স্ক্রিপ্ট তৈরি করুন।");
   if (text.length > 1800) throw new Error("ভয়েস স্ক্রিপ্টটি বেশি বড়। সংক্ষিপ্ত করুন।");
@@ -418,7 +422,7 @@ export async function generateAdVoice(script) {
 }
 
 export async function askAdminAI(question, dashboardContext, mode = "text") {
-  if (!isStoreOwner()) throw new Error("শুধু Store Owner AI সহকারী ব্যবহার করতে পারবেন।");
+  if (!canManageStore()) throw new Error("শুধু Owner বা Moderator AI সহকারী ব্যবহার করতে পারবেন।");
   const token = await getAccessToken();
   const response = await fetch(`${SUPABASE_URL}/functions/v1/admin-ai-assistant`, {
     method: "POST",
