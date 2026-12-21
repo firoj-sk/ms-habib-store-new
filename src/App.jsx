@@ -61,16 +61,16 @@ const T = {
 
 
 const categories = [
-  { id: "all", name: T.catAll, icon: "\u2726" },
-  { id: "gadgets", dbId: "b5fb92a2-60c8-4a85-91cb-03d7fdfd2999", name: T.catGadgets, icon: "\u2318" },
-  { id: "home", dbId: "67cbe1b6-bc30-46af-a3fd-8efb914945cb", name: T.catHome, icon: "\u2302" },
-  { id: "fashion", dbId: "b763ff7a-cdd6-4cfb-9afc-192e0c3fa3e5", name: T.catFashion, icon: "\u25c7" },
-  { id: "agri", dbId: "842629ef-9158-45fc-bc77-aa9751984ab4", name: T.catAgri, icon: "\u2726" },
-  { id: "food", dbId: "d0019ea9-f80c-46b2-ba34-2b65f92217c9", name: T.catFood, icon: "\u25c7" },
+  { id: "all", name: T.catAll, icon: "🛍️" },
+  { id: "gadgets", dbId: "b5fb92a2-60c8-4a85-91cb-03d7fdfd2999", name: T.catGadgets, icon: "🎧" },
+  { id: "home", dbId: "67cbe1b6-bc30-46af-a3fd-8efb914945cb", name: T.catHome, icon: "🏠" },
+  { id: "fashion", dbId: "b763ff7a-cdd6-4cfb-9afc-192e0c3fa3e5", name: T.catFashion, icon: "👕" },
+  { id: "agri", dbId: "842629ef-9158-45fc-bc77-aa9751984ab4", name: T.catAgri, icon: "🌱" },
+  { id: "food", dbId: "d0019ea9-f80c-46b2-ba34-2b65f92217c9", name: T.catFood, icon: "🐟" },
   { id: "game-topup", dbId: "a4e341f9-62be-4447-9511-bb664b7519c2", name: "গেম ডায়মন্ড ও টপ-আপ", icon: "💎" },
   { id: "gift-cards", dbId: "2d9b5d60-4a9d-4996-b17d-ff7064952a5c", name: "গিফট কার্ড", icon: "🎁" },
-  { id: "netflix-subscriptions", dbId: "ba4f8177-1a25-4e1a-82c6-0f31e54f09aa", name: "Netflix সাবস্ক্রিপশন", icon: "📺" },
-  { id: "youtube-premium", dbId: "3de353e5-d7db-41d2-bdf7-1d4fa8ad7ad3", name: "YouTube Premium", icon: "▶️" },
+  { id: "netflix-subscriptions", dbId: "ba4f8177-1a25-4e1a-82c6-0f31e54f09aa", name: "Netflix সাবস্ক্রিপশন", icon: "N", brand: "netflix" },
+  { id: "youtube-premium", dbId: "3de353e5-d7db-41d2-bdf7-1d4fa8ad7ad3", name: "YouTube Premium", icon: "▶", brand: "youtube" },
 ];
 const products = [
   { id: 1, name: T.p1, category: "gadgets", price: 1250, old: 1500, tag: T.popular, art: "\u{1f3a7}", tone: "lavender" },
@@ -680,7 +680,7 @@ export default function App() {
       <section className="benefits"><div><span className="benefit-icon">🚚</span><p><b>{T.benefit1}</b><small>{T.benefit1s}</small></p></div><div><span className="benefit-icon">♡</span><p><b>{T.benefit2}</b><small>{T.benefit2s}</small></p></div><div><span className="benefit-icon">⌕</span><p><b>{T.benefit3}</b><small>{T.benefit3s}</small></p></div></section>
       {specialOfferProducts.length > 0 && (() => { const p = specialOfferProducts[specialOfferIndex % specialOfferProducts.length]; const regular = Number(p.old || p.compare_at_price || 0); const price = Number(p.price || 0); const discount = regular > 0 ? Math.round((regular-price)*100/regular) : 0; const photo = p.image_urls?.[0] || p.image_url || ""; return <section className="special-offer-strip" aria-label="লাইভ বিশেষ অফার"><div className="special-offer-heading"><span className="special-offer-live"><i/> LIVE OFFER</span><div><h2>আজকের বিশেষ অফার</h2><p>সীমিত সময়ের ছাড় — মিস করবেন না!</p></div><span className="special-offer-count">{String((specialOfferIndex % specialOfferProducts.length)+1).padStart(2,"0")} / {String(specialOfferProducts.length).padStart(2,"0")}</span></div><button type="button" className="special-offer-slide" onClick={()=>{setSelectedProduct(p);setProductOrderQuantity(1);setProductOrderStatus("");}}><span className="special-offer-media">{photo ? <img src={photo} alt={p.name}/> : <span>🛍️</span>}<b>{discount>0 ? discount+"% ছাড়" : "বিশেষ অফার"}</b></span><span className="special-offer-copy"><small>FEATURED DEAL</small><strong>{p.name}</strong><span className="special-offer-prices"><b>{money(price)}</b><del>{money(regular)}</del></span><em>অফারটি দেখতে ক্লিক করুন <span>↗</span></em></span><span className="special-offer-play">↗</span></button><div className="special-offer-dots">{specialOfferProducts.map((item,i)=><button key={item.id} aria-label={"অফার "+(i+1)} className={i===specialOfferIndex?"active":""} onClick={()=>setSpecialOfferIndex(i)}/>)}</div></section>; })()}
       <section className="catalog" id="categories"><div className="section-kicker">EXPLORE OUR STORE</div><div className="section-heading"><div><h2>{T.explore} <em>{T.allCats}</em></h2><p>{T.choose}</p></div><div className="category-count"><b>১০</b><small>{T.count}</small></div></div>
-        <div className="category-pills">{categories.map(cat => <button key={cat.id} className={active === cat.id ? "category-pill active" : "category-pill"} onClick={() => setActive(cat.id)}><span>{cat.icon}</span>{cat.name}</button>)}</div>
+        <div className="category-pills">{categories.map(cat => <button key={cat.id} className={active === cat.id ? "category-pill active" : "category-pill"} onClick={() => setActive(cat.id)}><span className={cat.brand ? "category-icon category-brand "+cat.brand : "category-icon"}>{cat.icon}</span>{cat.name}</button>)}</div>
         <div className="product-toolbar" id="products"><label className="search-box"><span>⌕</span><input value={search} onChange={e => setSearch(e.target.value)} placeholder={T.search}/></label><span className="results-note">{visibleProducts.length}{T.showing}</span></div>
         <div className="product-grid">{visibleProducts.map((p,i) => <article className="product-card" key={p.id} onClick={()=>{setSelectedProduct(p);setProductOrderQuantity(1);setProductOrderStatus("");}} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSelectedProduct(p);setProductOrderQuantity(1);setProductOrderStatus("");}}}><div className={`product-visual ${p.tone}`}><span className="product-number">{String(i+1).padStart(2,"0")}</span><span className="product-tag">{p.tag}</span>{(p.image_urls?.length || p.image_url) ? <img className="product-photo" src={(p.image_urls?.length ? p.image_urls : [p.image_url])[selectedProductImages[p.id] || 0]} alt={p.name} loading="lazy" /> : <span className="product-art">{p.art}</span>}</div><div className="product-info"><h3>{p.name}</h3><div className="price-row"><b>{money(p.price)}</b>{p.old>0 && <del>{money(p.old)}</del>}</div><button type="button" className="add-button" onClick={e=>{e.stopPropagation();setSelectedProduct(p);setProductOrderQuantity(1);setProductOrderStatus("");}}>বিস্তারিত দেখুন ও অর্ডার করুন <span>→</span></button></div></article>)}{visibleProducts.length===0 && <div className="empty-state">{T.none}</div>}</div>
       </section><section className="closing-banner" id="about"><div><span className="section-kicker">SHOP WITH CONFIDENCE</span><h2>{T.closing1}<br/><em>{T.closing2}</em></h2><p>{T.closing3}</p></div><a className="gold-button" href="#products">{T.products} →</a></section>
