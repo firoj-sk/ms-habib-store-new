@@ -227,7 +227,7 @@ export async function createLandingPage({ title, slug, content, is_published }) 
   if (await queueChange("landing_page_create", { title, slug, content, is_published })) return { pending: true };
   await api("store_landing_pages", {
     method: "POST",
-    body: [{ title: title.trim(), slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"), content: { description: content.trim() }, is_published: Boolean(is_published) }],
+    body: [{ title: title.trim(), slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"), content: typeof content === "string" ? { description: content.trim() } : (content || {}), is_published: Boolean(is_published) }],
     prefer: "return=minimal",
   });
 }
