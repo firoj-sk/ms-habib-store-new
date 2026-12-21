@@ -33,3 +33,27 @@ export function installTrackingPixels(settings = {}) {
     document.head.appendChild(script);
   }
 }
+
+export function trackStoreEvent(eventName, params = {}) {
+  if (typeof window === "undefined") return;
+  const value = Number(params.value || 0);
+  const currency = params.currency || "BDT";
+  const ecommerce = { ...params, value, currency };
+  if (eventName === "PageView") {
+    if (window.gtag) window.gtag("event", "page_view", { page_path: params.page_path || window.location.pathname + window.location.search });
+    if (window.fbq) window.fbq("track", "PageView");
+    if (window.ttq?.page) window.ttq.page();
+    return;
+  }
+  if (eventName === "AddToCart") {
+    if (window.gtag) window.gtag("event", "add_to_cart", { currency, value, items: params.items || [] });
+    if (window.fbq) window.fbq("track", "AddToCart", { value, currency, content_ids: params.content_ids || [] });
+    if (window.ttq?.track) window.ttq.track("AddToCart", { value, currency, content_id: (params.content_ids || [])[0] || "" });
+    return;
+  }
+  if (eventName === "Lead") {
+    if (window.gtag) window.gtag("event", "generate_lead", ecommerce);
+    if (window.fbq) window.fbq("track", "Lead", { value, currency });
+    if (window.ttq?.track) window.ttq.track("SubmitForm", { value, currency });
+  }
+}
