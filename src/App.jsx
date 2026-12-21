@@ -145,6 +145,14 @@ export default function App() {
   }, [panel, supportPhone, chatToken]);
 
   useEffect(() => {
+    if (panel !== "admin" || !adminUser) return;
+    let active = true;
+    const refreshAdminChat = () => getAdminDashboard().then(data => { if (active) setAdminData(data); }).catch(() => {});
+    const timer = window.setInterval(refreshAdminChat, 7000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [panel, adminUser]);
+
+  useEffect(() => {
     getStoreCatalog().then(({ products: rows }) => {
       if (rows?.length) {
         const tones = ["lavender", "sand", "rose", "blue", "green", "ice"];
