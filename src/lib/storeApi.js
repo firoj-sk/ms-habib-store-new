@@ -170,7 +170,7 @@ export async function getAdminDashboard() {
     api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,notes,created_at,courier_name,tracking_number,steadfast_consignment_id,steadfast_tracking_code,steadfast_status&order=created_at.desc"),
     api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,customer_image_url,admin_image_url,created_at&order=created_at.desc"),
     api("store_products?select=id,name,description,price,compare_at_price,image_url,image_urls,category_id,stock_quantity,is_active,product_type,delivery_method,delivery_note,requires_player_id,store_categories(name)&order=created_at.desc"),
-    api("store_landing_pages?select=id,title,slug,is_published,created_at&order=created_at.desc"),
+    api("store_landing_pages?select=id,title,slug,content,is_published,created_at&order=created_at.desc"),
     isStoreOwner() ? api("store_change_requests?select=id,action_type,payload,requested_by,requested_email,status,created_at&status=eq.pending&order=created_at.asc") : Promise.resolve([]),
   ]);
   return { orders, messages, products, landingPages, requests };
@@ -225,6 +225,29 @@ export async function uploadStoreProductImage(file) {
   return `${SUPABASE_URL}/storage/v1/object/public/store-product-images/${path}`;
 }
 
+export async function updateStoreProduct(productId, product) {
+  if (!isStoreOwner() && !isStoreStaff()) throw new Error("পণ্য সম্পাদনার অনুমতি নেই।");
+  if (await queueChange("product_update", { productId, product })) return { pending: true };
+  await api("store_products?id=eq." + encodeURIComponent(productId), {
+    method: "PATCH",
+    body: {
+      name: product.name.trim(), description: (product.description || "").trim(),
+      category_id: product.category_id, price: Number(product.price),
+      compare_at_price: product.compare_at_price ? Number(product.compare_at_price) : null,
+      stock_quantity: Number(product.stock_quantity || 0),
+      image_url: product.image_url || product.image_urls?.[0] || null,
+      image_urls: Array.isArray(product.image_urls) ? product.image_urls.slice(0, 8) : [],
+      product_type: product.product_type || "physical", delivery_method: product.delivery_method || "manual",
+      delivery_note: (product.delivery_note || "").trim() || null,
+      requires_player_id: Boolean(product.requires_player_id), updated_at: new Date().toISOString()
+    }, prefer: "return=minimal"
+  });
+}
+export async function deleteStoreProduct(productId) {
+  if (!isStoreOwner()) throw new Error("শুধু Owner পণ্য মুছতে পারবেন।");
+  if (await queueChange("product_delete", { productId })) return { pending: true };
+  await api("store_products?id=eq." + encodeURIComponent(productId), { method: "PATCH", body: { is_active: false }, prefer: "return=minimal" });
+}
 export async function createStoreProduct(product) {
   if (await queueChange("product_create", product)) return { pending: true };
   await api("store_products", {
@@ -248,6 +271,20 @@ export async function createStoreProduct(product) {
   });
 }
 
+export async function updateLandingPage(pageId, { title, slug, content, is_published }) {
+  if (!isStoreOwner()) throw new Error("শুধু Owner ল্যান্ডিং পেজ সম্পাদনা করতে পারবেন।");
+  if (await queueChange("landing_page_update", { pageId, title, slug, content, is_published })) return { pending: true };
+  await api("store_landing_pages?id=eq." + encodeURIComponent(pageId), { method: "PATCH", body: {
+    title: title.trim(), slug: slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, "-"),
+    content: typeof content === "string" ? { description: content.trim() } : (content || {}),
+    is_published: Boolean(is_published)
+  }, prefer: "return=minimal" });
+}
+export async function deleteLandingPage(pageId) {
+  if (!isStoreOwner()) throw new Error("শুধু Owner ল্যান্ডিং পেজ মুছতে পারবেন।");
+  if (await queueChange("landing_page_delete", { pageId })) return { pending: true };
+  await api("store_landing_pages?id=eq." + encodeURIComponent(pageId), { method: "DELETE", prefer: "return=minimal" });
+}
 export async function createLandingPage({ title, slug, content, is_published }) {
   if (await queueChange("landing_page_create", { title, slug, content, is_published })) return { pending: true };
   await api("store_landing_pages", {
@@ -300,6 +337,10 @@ export async function reviewStoreChangeRequest(requestId, decision) {
     case "support_reply": await replyToSupportMessage(p.messageId, p.reply); break;
     case "tracking_settings": await saveTrackingSettings(p); break;
     case "product_create": await createStoreProduct(p); break;
+    case "product_update": await updateStoreProduct(p.productId, p.product); break;
+    case "product_delete": await deleteStoreProduct(p.productId); break;
+    case "landing_page_update": await updateLandingPage(p.pageId, p); break;
+    case "landing_page_delete": await deleteLandingPage(p.pageId); break;
     case "landing_page_create": await createLandingPage(p); break;
     case "courier_details": await updateCourierDetails(p.orderId, p.details); break;
     case "steadfast_booking": await bookSteadfastOrder(p.orderId); break;
