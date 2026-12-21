@@ -326,5 +326,5 @@ export async function askAdminAI(question, dashboardContext, mode = "text") {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error || "AI সহকারীর উত্তর পাওয়া যায়নি।");
-  return result.answer || "উত্তর পাওয়া যায়নি।";
+  return mode === "action" ? (result.actionPlan || null) : (result.answer || "উত্তর পাওয়া যায়নি।");
 }
