@@ -89,7 +89,7 @@ export function signOutAdmin() { saveSession(null); }
 export async function getStoreCatalog() {
   const [categories, products] = await Promise.all([
     api("store_categories?select=id,name,slug,sort_order&is_active=eq.true&order=sort_order.asc"),
-    api("store_products?select=id,name,description,price,compare_at_price,image_url,stock_quantity,category_id,product_type,delivery_method,delivery_note,requires_player_id,store_categories(name,slug)&is_active=eq.true&order=created_at.desc"),
+    api("store_products?select=id,name,description,price,compare_at_price,image_url,image_urls,stock_quantity,category_id,product_type,delivery_method,delivery_note,requires_player_id,store_categories(name,slug)&is_active=eq.true&order=created_at.desc"),
   ]);
   return { categories, products };
 }
@@ -210,7 +210,8 @@ export async function createStoreProduct(product) {
       category_id: product.category_id,
       price: Number(product.price),
       stock_quantity: Number(product.stock_quantity || 0),
-      image_url: product.image_url.trim() || null,
+      image_url: product.image_url.trim() || (product.image_urls?.[0] || null),
+      image_urls: Array.isArray(product.image_urls) ? product.image_urls.slice(0, 8) : [],
       product_type: product.product_type || "physical",
       delivery_method: product.delivery_method || "manual",
       delivery_note: (product.delivery_note || "").trim() || null,
