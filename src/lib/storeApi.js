@@ -252,7 +252,7 @@ export async function uploadStoreProductImage(file) {
 }
 
 export async function updateStoreProduct(productId, product) {
-  if (!isStoreOwner() && !isStoreStaff()) throw new Error("পণ্য সম্পাদনার অনুমতি নেই।");
+  if (!canManageStore()) throw new Error("শুধু Owner বা Moderator পণ্য সম্পাদনা করতে পারবেন।");
   if (await queueChange("product_update", { productId, product })) return { pending: true };
   const body = { updated_at: new Date().toISOString() };
   if (Object.prototype.hasOwnProperty.call(product, "name")) body.name = String(product.name || "").trim();
