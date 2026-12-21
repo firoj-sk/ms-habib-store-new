@@ -304,9 +304,10 @@ export default function App() {
         returned_orders: adminData.orders.filter(o=>o.status === "returned").length,
         cancelled_orders: adminData.orders.filter(o=>o.status === "cancelled").length,
         products: adminData.products.slice(0,40).map(p=>({id:p.id,name:p.name,price:p.price,stock:p.stock_quantity,type:p.product_type})),
+        landing_pages: adminData.landingPages.slice(0,30).map(p=>({id:p.id,title:p.title,slug:p.slug,published:p.is_published})),
         recent_orders: adminData.orders.slice(0,30).map(o=>({id:o.id,order_number:o.order_number,status:o.status,total:o.total_amount,items:orderSummary(o.notes)})),
         customer_messages: adminData.messages.slice(0,25).map(m=>({id:m.id,customer_name:m.customer_name,message:m.message,status:m.status})),
-        allowed_actions:["refresh_dashboard","update_order_status","reply_to_support","save_tracking_settings","create_landing_page"]
+        allowed_actions:["refresh_dashboard","update_order_status","reply_to_support","save_tracking_settings","create_landing_page","update_product","update_landing_page"]
       };
       const plan = await askAdminAI(aiPrompt, context, "action");
       setAiActionPlan(plan);
@@ -336,6 +337,18 @@ export default function App() {
       } else if (action.type === "create_landing_page") {
         if (!String(action.title || "").trim() || !String(action.slug || "").trim()) throw new Error("ল্যান্ডিং পেজের শিরোনাম ও লিংক প্রয়োজন।");
         await createLandingPage({title:String(action.title).slice(0,120),slug:String(action.slug).slice(0,70),content:action.content || {},is_published:false});
+        setAdminData(await getAdminDashboard());
+      } else if (action.type === "update_product") {
+        const p = adminData.products.find(item=>item.id === action.product_id);
+        if (!p) throw new Error("পণ্যটি ড্যাশবোর্ডে পাওয়া যায়নি।");
+        const fields = action.fields || {};
+        await updateStoreProduct(p.id, { ...p, name:String(fields.name ?? p.name).slice(0,160), price:Number(fields.price ?? p.price), compare_at_price:fields.compare_at_price === undefined ? p.compare_at_price : fields.compare_at_price, stock_quantity:Number(fields.stock_quantity ?? p.stock_quantity), description:String(fields.description ?? p.description ?? "").slice(0,4000), image_url:p.image_url || "", image_urls:p.image_urls || [] });
+        setAdminData(await getAdminDashboard());
+      } else if (action.type === "update_landing_page") {
+        const p = adminData.landingPages.find(item=>item.id === action.page_id);
+        if (!p) throw new Error("ল্যান্ডিং পেজটি ড্যাশবোর্ডে পাওয়া যায়নি।");
+        const fields = action.fields || {};
+        await updateLandingPage(p.id, { ...p, title:String(fields.title ?? p.title).slice(0,120), slug:String(fields.slug ?? p.slug).slice(0,70), content:fields.content || p.content || {}, is_published:fields.is_published === undefined ? p.is_published : Boolean(fields.is_published) });
         setAdminData(await getAdminDashboard());
       } else throw new Error("এই ধরনের কাজ এখনো সমর্থিত নয়।");
       setAiAnswer("অনুমোদিত কাজটি সম্পন্ন হয়েছে।");
