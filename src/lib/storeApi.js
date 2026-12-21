@@ -137,6 +137,11 @@ export async function createCustomerOrder({ name, phone, address, digital_custom
   return { accepted: true };
 }
 
+export async function getAdminSupportMessages() {
+  if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
+  return api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,customer_image_url,admin_image_url,created_at&order=created_at.desc");
+}
+
 export async function getAdminDashboard() {
   if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
   const staff = isStoreStaff();
