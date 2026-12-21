@@ -114,27 +114,23 @@ export async function getCustomerChatMessages(chat_token, phone) {
 }
 
 export async function createCustomerOrder({ name, phone, address, digital_customer_info, cart }) {
+  if (!Array.isArray(cart) || cart.length < 1 || cart.length > 50) throw new Error("কার্টে ১ থেকে ৫০টি পণ্য রাখুন।");
   const items = cart.map(item => ({
-    product_id: item.dbId || null,
-    product_name: item.name,
-    quantity: Number(item.quantity || 1),
-    unit_price: Number(item.price),
-    product_type: item.product_type || "physical",
+    product_id: item.dbId || item.id,
+    quantity: 1,
   }));
-  await api("store_orders", {
+  if (items.some(item => !item.product_id)) throw new Error("কার্টের একটি পণ্যের পরিচয় পাওয়া যায়নি। পেজ রিফ্রেশ করে আবার চেষ্টা করুন।");
+  const rows = await api("rpc/create_store_order", {
     method: "POST",
-    body: [{
-      customer_name: name.trim(),
-      customer_phone: phone.trim(),
-      delivery_address: address.trim(),
-      digital_customer_info: (digital_customer_info || "").trim() || null,
-      status: "pending",
-      total_amount: items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0),
-      notes: JSON.stringify(items),
-    }],
-    prefer: "return=minimal",
+    body: {
+      p_customer_name: name.trim(),
+      p_customer_phone: phone.trim(),
+      p_delivery_address: (address || "").trim(),
+      p_digital_customer_info: (digital_customer_info || "").trim() || null,
+      p_items: items,
+    },
   });
-  return { accepted: true };
+  return rows;
 }
 
 export async function getAdminSupportMessages() {
