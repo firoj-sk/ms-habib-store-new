@@ -105,6 +105,17 @@ export async function uploadSupportChatImage(file) {
   if (!response.ok) throw new Error(result.message || result.error || "ছবি আপলোড করা যায়নি।");
   return `${SUPABASE_URL}/storage/v1/object/public/support-chat-images/${path}`;
 }
+export async function askCustomerChatAI(question) {
+  const response = await fetch(`${SUPABASE_URL}/functions/v1/customer-chat-assistant`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || "AI উত্তর পাওয়া যায়নি।");
+  return result.answer || "উত্তর পাওয়া যায়নি।";
+}
+
 export async function sendCustomerMessage({ name, phone, message, image_url, chat_token }) {
   return api("support_messages", { method:"POST", body:[{customer_name:name.trim(),customer_phone:phone.trim(),subject:"সাধারণ জিজ্ঞাসা",message:message.trim() || "ছবি পাঠিয়েছেন",customer_image_url:image_url || null,chat_token}], prefer:"return=minimal", headers:{"x-chat-token":chat_token} });
 }
