@@ -172,7 +172,7 @@ export async function getAdminDashboard() {
   if (!currentAdmin()) throw new Error("অ্যাডমিন হিসেবে লগইন করুন।");
   const staff = isStoreStaff();
   const [orders, messages, products, landingPages, requests] = await Promise.all([
-    api("store_orders?select=id,order_number,customer_name,customer_phone,status,total_amount,notes,digital_customer_info,created_at,courier_name,tracking_number,steadfast_consignment_id,steadfast_tracking_code,steadfast_status&order=created_at.desc"),
+    api("store_orders?select=id,order_number,customer_name,customer_phone,delivery_address,status,total_amount,notes,digital_customer_info,created_at,courier_name,tracking_number,steadfast_consignment_id,steadfast_tracking_code,steadfast_status&order=created_at.desc"),
     api("support_messages?select=id,customer_name,customer_phone,message,status,admin_reply,customer_image_url,admin_image_url,created_at&order=created_at.desc"),
     api("store_products?select=id,name,description,price,compare_at_price,image_url,image_urls,category_id,stock_quantity,is_active,product_type,delivery_method,delivery_note,requires_player_id,store_categories(name)&order=created_at.desc"),
     api("store_landing_pages?select=id,title,slug,content,is_published,created_at&order=created_at.desc"),
